@@ -1,0 +1,6 @@
+==PROF== Connected to process 44227 (/usr/bin/python3.10)
+==PROF== Profiling "void pytorch_flash::flash_fwd_kernel<Flash_fwd_kernel_traits<(int)256, (int)64, (int)64, (int)4, (bool)0, (bool)0, cutlass::bfloat16_t, Flash_kernel_traits<(int)256, (int)64, (int)64, (int)4, cutlass::bfloat16_t>>, (bool)0, (bool)1, (bool)0, (bool)0, (bool)0, (bool)1, (bool)0, (bool)0>(pytorch_flash::Flash_fwd_params)": 0%....50%....100% - 38 passes
+done flag_causal 8192
+==PROF== Disconnected from process 44227
+==PROF== Report: /home/ubuntu/attention-kernels/results/NVIDIA_L40S/session3/ncu_attnop_flag_causal_8192.ncu-rep
+6.59 s

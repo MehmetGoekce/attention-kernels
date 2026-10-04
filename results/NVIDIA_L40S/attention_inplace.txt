@@ -1,0 +1,8 @@
+NVIDIA L40S, 45052 MB free of 45484 MB, D=64, tile=32, baseline in-place (S only), qscale=1
+N=  1024  pairs=    1.0M | fused       0.2 ms  err 3.1e-08 | baseline       0.1 ms (S 0.0, softmax 0.0, PV 0.1)  err 3.7e-08 | x0.74 | extra mem 4 MB | fused-vs-baseline 4.1e-08
+N=  2048  pairs=    4.2M | fused       0.3 ms  err 4.1e-08 | baseline       0.3 ms (S 0.1, softmax 0.0, PV 0.2)  err 3.7e-08 | x0.85 | extra mem 16 MB | fused-vs-baseline 5.7e-08
+N=  4096  pairs=   16.8M | fused       0.6 ms  err 3.1e-08 | baseline       0.7 ms (S 0.3, softmax 0.0, PV 0.3)  err 2.9e-08 | x1.13 | extra mem 64 MB | fused-vs-baseline 4.4e-08
+N=  8192  pairs=   67.1M | fused       2.4 ms  err 3.5e-08 | baseline       4.1 ms (S 1.3, softmax 0.9, PV 1.9)  err 3.7e-08 | x1.71 | extra mem 256 MB | fused-vs-baseline 7.7e-08
+N= 16384  pairs=  268.4M | fused       9.5 ms  err 2.6e-08 | baseline      16.0 ms (S 5.1, softmax 3.7, PV 7.1)  err 2.9e-08 | x1.68 | extra mem 1024 MB | fused-vs-baseline 5.9e-08
+N= 32768  pairs= 1073.7M | fused      37.9 ms  err 3.5e-08 | baseline      67.9 ms (S 20.3, softmax 19.5, PV 28.1)  err 3.3e-08 | x1.79 | extra mem 4096 MB | fused-vs-baseline 6.6e-08
+N= 65536  pairs= 4295.0M | fused     142.4 ms  err 2.8e-08 | baseline     272.3 ms (S 81.0, softmax 84.8, PV 106.4)  err 3.3e-08 | x1.91 | extra mem 16384 MB | fused-vs-baseline 6.7e-08

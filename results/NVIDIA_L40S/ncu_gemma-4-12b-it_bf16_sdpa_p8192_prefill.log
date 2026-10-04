@@ -1,0 +1,64 @@
+$ sudo env HF_HOME=/home/ubuntu/.cache/huggingface HF_HUB_OFFLINE=1 PATH=/home/ubuntu/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/snap/bin:/usr/local/cuda/bin timeout -k 20 840 /usr/local/cuda/bin/ncu --target-processes all --kernel-name-base demangled -k 'regex:.*(cutlass::Kernel2|fmha_cutlassF_bf16_aligned_32x128_gmem_sm80|native::reduce_kernel).*' -c 56 -o /home/ubuntu/attention-kernels/results/NVIDIA_L40S/ncu_gemma-4-12b-it_bf16_sdpa_p8192_prefill -f --section SpeedOfLight --section SpeedOfLight_RooflineChart --section MemoryWorkloadAnalysis --section ComputeWorkloadAnalysis --section SchedulerStats --section WarpStateStats --section Occupancy --section LaunchStats --profile-from-start off /home/ubuntu/attention-kernels/.venv-new/bin/python /home/ubuntu/attention-kernels/profile_kernels.py --stage workload --model google/gemma-4-12b-it --dtype bf16 --attn sdpa --batch 1 --phase prefill --prompt-tokens 8192 --ncu-decode-steps 2
+Loading weights:   0%|          | 0/677 [00:00<?, ?it/s]Loading weights: 100%|██████████| 677/677 [00:00<00:00, 10696.49it/s]
+==PROF== Connected to process 64337 (/usr/bin/python3.10)
+==PROF== Profiling "void at::native::reduce_kernel<(int)512, (int)1, at::native::ReduceOp<float, at::native::MeanOps<float, float, float, float>, unsigned int, float, (int)4, (int)4>>(T3)": 0%
+==WARNING== Backing up device memory in system memory. Kernel replay might be slow. Consider using "--replay-mode application" to avoid memory save-and-restore.
+....50%....100% - 17 passes
+==PROF== Profiling "void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_256x128_32x3_tn_align8>(T1::Params)": 0%....50%....100% - 17 passes
+==PROF== Profiling "void at::native::reduce_kernel<(int)512, (int)1, at::native::ReduceOp<float, at::native::MeanOps<float, float, float, float>, unsigned int, float, (int)4, (int)4>>(T3)": 0%....50%....100% - 17 passes
+==PROF== Profiling "void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_256x128_32x3_tn_align8>(T1::Params)": 0%....50%....100% - 17 passes
+==PROF== Profiling "void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_256x128_32x3_tn_align8>(T1::Params)": 0%....50%....100% - 17 passes
+==PROF== Profiling "void at::native::reduce_kernel<(int)512, (int)1, at::native::ReduceOp<float, at::native::MeanOps<float, float, float, float>, unsigned int, float, (int)4, (int)4>>(T3)": 0%....50%....100% - 17 passes
+==PROF== Profiling "void at::native::reduce_kernel<(int)512, (int)1, at::native::ReduceOp<float, at::native::MeanOps<float, float, float, float>, unsigned int, float, (int)4, (int)4>>(T3)": 0%....50%....100% - 17 passes
+==PROF== Profiling "fmha_cutlassF_bf16_aligned_32x128_gmem_sm80(PyTorchMemEffAttention::AttentionKernel<cutlass::bfloat16_t, cutlass::arch::Sm80, (bool)1, (int)32, (int)128, (int)65536, (bool)1, (bool)1>::Params)": 0%....50%....100% - 17 passes
+==PROF== Profiling "void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_256x128_32x3_tn_align8>(T1::Params)": 0%....50%....100% - 17 passes
+==PROF== Profiling "void at::native::reduce_kernel<(int)512, (int)1, at::native::ReduceOp<float, at::native::MeanOps<float, float, float, float>, unsigned int, float, (int)4, (int)4>>(T3)": 0%....50%....100% - 17 passes
+==PROF== Profiling "void at::native::reduce_kernel<(int)512, (int)1, at::native::ReduceOp<float, at::native::MeanOps<float, float, float, float>, unsigned int, float, (int)4, (int)4>>(T3)": 0%....50%....100% - 17 passes
+==PROF== Profiling "void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_256x128_32x3_tn_align8>(T1::Params)": 0%....50%....100% - 17 passes
+==PROF== Profiling "void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_256x128_32x3_tn_align8>(T1::Params)": 0%....50%....100% - 17 passes
+==PROF== Profiling "void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_256x128_32x3_tn_align8>(T1::Params)": 0%....50%....100% - 17 passes
+==PROF== Profiling "void at::native::reduce_kernel<(int)512, (int)1, at::native::ReduceOp<float, at::native::MeanOps<float, float, float, float>, unsigned int, float, (int)4, (int)4>>(T3)": 0%....50%....100% - 17 passes
+==PROF== Profiling "void at::native::reduce_kernel<(int)512, (int)1, at::native::ReduceOp<float, at::native::MeanOps<float, float, float, float>, unsigned int, float, (int)4, (int)4>>(T3)": 0%....50%....100% - 17 passes
+==PROF== Profiling "void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_256x128_32x3_tn_align8>(T1::Params)": 0%....50%....100% - 17 passes
+==PROF== Profiling "void at::native::reduce_kernel<(int)512, (int)1, at::native::ReduceOp<float, at::native::MeanOps<float, float, float, float>, unsigned int, float, (int)4, (int)4>>(T3)": 0%....50%....100% - 17 passes
+==PROF== Profiling "void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_256x128_32x3_tn_align8>(T1::Params)": 0%....50%....100% - 17 passes
+==PROF== Profiling "void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_256x128_32x3_tn_align8>(T1::Params)": 0%....50%....100% - 17 passes
+==PROF== Profiling "void at::native::reduce_kernel<(int)512, (int)1, at::native::ReduceOp<float, at::native::MeanOps<float, float, float, float>, unsigned int, float, (int)4, (int)4>>(T3)": 0%....50%....100% - 17 passes
+==PROF== Profiling "void at::native::reduce_kernel<(int)512, (int)1, at::native::ReduceOp<float, at::native::MeanOps<float, float, float, float>, unsigned int, float, (int)4, (int)4>>(T3)": 0%....50%....100% - 17 passes
+==PROF== Profiling "fmha_cutlassF_bf16_aligned_32x128_gmem_sm80(PyTorchMemEffAttention::AttentionKernel<cutlass::bfloat16_t, cutlass::arch::Sm80, (bool)1, (int)32, (int)128, (int)65536, (bool)1, (bool)1>::Params)": 0%....50%....100% - 17 passes
+==PROF== Profiling "void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_256x128_32x3_tn_align8>(T1::Params)": 0%....50%....100% - 17 passes
+==PROF== Profiling "void at::native::reduce_kernel<(int)512, (int)1, at::native::ReduceOp<float, at::native::MeanOps<float, float, float, float>, unsigned int, float, (int)4, (int)4>>(T3)": 0%....50%....100% - 17 passes
+==PROF== Profiling "void at::native::reduce_kernel<(int)512, (int)1, at::native::ReduceOp<float, at::native::MeanOps<float, float, float, float>, unsigned int, float, (int)4, (int)4>>(T3)": 0%....50%....100% - 17 passes
+==PROF== Profiling "void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_256x128_32x3_tn_align8>(T1::Params)": 0%....50%....100% - 17 passes
+==PROF== Profiling "void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_256x128_32x3_tn_align8>(T1::Params)": 0%....50%....100% - 17 passes
+==PROF== Profiling "void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_256x128_32x3_tn_align8>(T1::Params)": 0%....50%....100% - 17 passes
+==PROF== Profiling "void at::native::reduce_kernel<(int)512, (int)1, at::native::ReduceOp<float, at::native::MeanOps<float, float, float, float>, unsigned int, float, (int)4, (int)4>>(T3)": 0%....50%....100% - 17 passes
+==PROF== Profiling "void at::native::reduce_kernel<(int)512, (int)1, at::native::ReduceOp<float, at::native::MeanOps<float, float, float, float>, unsigned int, float, (int)4, (int)4>>(T3)": 0%....50%....100% - 17 passes
+==PROF== Profiling "void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_256x128_32x3_tn_align8>(T1::Params)": 0%....50%....100% - 17 passes
+==PROF== Profiling "void at::native::reduce_kernel<(int)512, (int)1, at::native::ReduceOp<float, at::native::MeanOps<float, float, float, float>, unsigned int, float, (int)4, (int)4>>(T3)": 0%....50%....100% - 17 passes
+==PROF== Profiling "void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_256x128_32x3_tn_align8>(T1::Params)": 0%....50%....100% - 17 passes
+==PROF== Profiling "void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_256x128_32x3_tn_align8>(T1::Params)": 0%....50%....100% - 17 passes
+==PROF== Profiling "void at::native::reduce_kernel<(int)512, (int)1, at::native::ReduceOp<float, at::native::MeanOps<float, float, float, float>, unsigned int, float, (int)4, (int)4>>(T3)": 0%....50%....100% - 17 passes
+==PROF== Profiling "void at::native::reduce_kernel<(int)512, (int)1, at::native::ReduceOp<float, at::native::MeanOps<float, float, float, float>, unsigned int, float, (int)4, (int)4>>(T3)": 0%....50%....100% - 17 passes
+==PROF== Profiling "fmha_cutlassF_bf16_aligned_32x128_gmem_sm80(PyTorchMemEffAttention::AttentionKernel<cutlass::bfloat16_t, cutlass::arch::Sm80, (bool)1, (int)32, (int)128, (int)65536, (bool)1, (bool)1>::Params)": 0%....50%....100% - 17 passes
+==PROF== Profiling "void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_256x128_32x3_tn_align8>(T1::Params)": 0%....50%....100% - 17 passes
+==PROF== Profiling "void at::native::reduce_kernel<(int)512, (int)1, at::native::ReduceOp<float, at::native::MeanOps<float, float, float, float>, unsigned int, float, (int)4, (int)4>>(T3)": 0%....50%....100% - 17 passes
+==PROF== Profiling "void at::native::reduce_kernel<(int)512, (int)1, at::native::ReduceOp<float, at::native::MeanOps<float, float, float, float>, unsigned int, float, (int)4, (int)4>>(T3)": 0%....50%....100% - 17 passes
+==PROF== Profiling "void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_256x128_32x3_tn_align8>(T1::Params)": 0%....50%....100% - 17 passes
+==PROF== Profiling "void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_256x128_32x3_tn_align8>(T1::Params)": 0%....50%....100% - 17 passes
+==PROF== Profiling "void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_256x128_32x3_tn_align8>(T1::Params)": 0%....50%....100% - 17 passes
+==PROF== Profiling "void at::native::reduce_kernel<(int)512, (int)1, at::native::ReduceOp<float, at::native::MeanOps<float, float, float, float>, unsigned int, float, (int)4, (int)4>>(T3)": 0%....50%....100% - 17 passes
+==PROF== Profiling "void at::native::reduce_kernel<(int)512, (int)1, at::native::ReduceOp<float, at::native::MeanOps<float, float, float, float>, unsigned int, float, (int)4, (int)4>>(T3)": 0%....50%....100% - 17 passes
+==PROF== Profiling "void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_256x128_32x3_tn_align8>(T1::Params)": 0%....50%....100% - 17 passes
+==PROF== Profiling "void at::native::reduce_kernel<(int)512, (int)1, at::native::ReduceOp<float, at::native::MeanOps<float, float, float, float>, unsigned int, float, (int)4, (int)4>>(T3)": 0%....50%....100% - 17 passes
+==PROF== Profiling "void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_256x128_32x3_tn_align8>(T1::Params)": 0%....50%....100% - 17 passes
+==PROF== Profiling "void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_256x128_32x3_tn_align8>(T1::Params)": 0%....50%....100% - 17 passes
+==PROF== Profiling "void at::native::reduce_kernel<(int)512, (int)1, at::native::ReduceOp<float, at::native::MeanOps<float, float, float, float>, unsigned int, float, (int)4, (int)4>>(T3)": 0%....50%....100% - 17 passes
+==PROF== Profiling "void at::native::reduce_kernel<(int)512, (int)1, at::native::ReduceOp<float, at::native::MeanOps<float, float, float, float>, unsigned int, float, (int)4, (int)4>>(T3)": 0%....50%....100% - 17 passes
+==PROF== Profiling "fmha_cutlassF_bf16_aligned_32x128_gmem_sm80(PyTorchMemEffAttention::AttentionKernel<cutlass::bfloat16_t, cutlass::arch::Sm80, (bool)1, (int)32, (int)128, (int)65536, (bool)1, (bool)1>::Params)": 0%....50%....100% - 17 passes
+==PROF== Profiling "void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_256x128_32x3_tn_align8>(T1::Params)": 0%....50%....100% - 17 passes
+==PROF== Profiling "void at::native::reduce_kernel<(int)512, (int)1, at::native::ReduceOp<float, at::native::MeanOps<float, float, float, float>, unsigned int, float, (int)4, (int)4>>(T3)": 0%....50%....100% - 17 passes
+==PROF== Profiling "void at::native::reduce_kernel<(int)512, (int)1, at::native::ReduceOp<float, at::native::MeanOps<float, float, float, float>, unsigned int, float, (int)4, (int)4>>(T3)": 0%....50%....100% - 17 passes
+workload done: prefill, prompt 8192
+==PROF== Disconnected from process 64337
+==PROF== Report: /home/ubuntu/attention-kernels/results/NVIDIA_L40S/ncu_gemma-4-12b-it_bf16_sdpa_p8192_prefill.ncu-rep

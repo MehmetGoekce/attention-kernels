@@ -1,0 +1,18 @@
+Nsight Compute, model google/gemma-4-12b-it, dtype bf16, attn sdpa
+
+Columns: torch% = share of GPU kernel time of this exact kernel in stage 1 (torch.profiler); fam% = share of its family;
+n = launches profiled by ncu; ncu ms = their summed duration under ncu (GPU clocks locked to base, so not comparable to stage 1);
+SM/DRAM/L1/L2 = throughput in % of the peak of that unit, weighted by launch duration; highest = the unit with the highest value;
+fp32pk% = share of the fp32 peak reported by the roofline rule (counts fp32 instructions; for bf16 tensor-core kernels read with care);
+occ = achieved, theo = theoretical occupancy; slots% = issue slots busy. These are counter values, not explanations.
+
+--- prompt 512 tokens, decode (2 decode steps)
+run: ok, 413 s, 28 launches profiled of 1626 expected (limit 28), mode start-stop
+  torch%   fam%     n    ncu ms |    SM%  DRAM%    L1%    L2% highest      | fp32pk%   occ%  theo% slots% | kernel / top stall reason
+    47.4   51.5    13      1.31 |   19.3   81.6   22.9   28.0 DRAM         |       -    6.5   10.4    8.1 | void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x2_tn_align8
+                                | grid sizes 128, 960, 240; stall: waiting for a scoreboard dependency on a L1TEX (local, global, surface, texture) operation (52 % of warp cycles between instructions; launches with this reason = 100 % of profiled time)
+    12.7   12.7     2      0.44 |   15.9   82.7   18.1   28.6 DRAM         |       -    8.3    8.3   14.5 | fmha_cutlassF_bf16_aligned_32x128_gmem_sm80(PyTorchMemEffAttention::AttentionKernel<cutlas
+                                | grid sizes 256; stall: (no stall rule fired)
+     2.2    2.2    13      0.18 |    0.3    2.6   34.3    1.5 L1/TEX       |       -   33.2  100.0   12.3 | void at::reduce_kernel<512, 1, at::ReduceOp<float, at::MeanOps<float, float, float, float>
+                                | grid sizes 1, 8, 16; stall: waiting for a scoreboard dependency on a L1TEX (local, global, surface, texture) operation (69 % of warp cycles between instructions; launches with this reason = 76 % of profiled time)
+

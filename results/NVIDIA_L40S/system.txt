@@ -1,0 +1,4 @@
+name, memory.total [MiB], memory.used [MiB], driver_version
+NVIDIA L40S, 46068 MiB, 1 MiB, 565.57.01
+Cuda compilation tools, release 12.6, V12.6.85
+Build cuda_12.6.r12.6/compiler.35059454_0

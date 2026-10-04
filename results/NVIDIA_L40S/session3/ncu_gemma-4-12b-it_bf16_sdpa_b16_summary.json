@@ -1,0 +1,137 @@
+{
+ "model": "google/gemma-4-12b-it",
+ "dtype": "bf16",
+ "attn": "sdpa",
+ "runs": [
+  {
+   "prompt_tokens": 512,
+   "phase": "decode",
+   "regex": ".*(cutlass::Kernel2|fmha_cutlassF_bf16_aligned_32x128_gmem_sm80|native::CatArrayBatchedCopy_vectorized|native::reduce_kernel).*",
+   "families": [
+    "cutlass::Kernel2",
+    "fmha_cutlassF_bf16_aligned_32x128_gmem_sm80",
+    "at::native::(anonymous namespace)::CatArrayBatchedCopy_vectorized",
+    "at::native::reduce_kernel"
+   ],
+   "expected_launches": 1626,
+   "launch_limit": 28,
+   "range_mode": "start-stop",
+   "status": "ok",
+   "seconds": 413.0729074449998,
+   "launches_profiled": 28,
+   "kernels": [
+    {
+     "name": "void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x2_tn_align8>(T1::Params)",
+     "family": "cutlass::Kernel2",
+     "launches": 13,
+     "ncu_ms": 1.3090899999999999,
+     "ncu_ms_min": 0.04355,
+     "ncu_ms_max": 0.19066,
+     "torch_pct": 47.42692513451154,
+     "torch_id": "befc94",
+     "family_torch_pct": 51.453716157964905,
+     "torch_ms": 2100.817597000033,
+     "torch_calls": 20664,
+     "torch_blocks_pct": {
+      "mlp": 75.95554365493919,
+      "attention:sliding": 19.382952026939858,
+      "attention:full": 4.66150431812094
+     },
+     "fp32_peak_pct": null,
+     "occ_pct": 6.495545455239901,
+     "occ_theo_pct": 10.420000000000002,
+     "issue_busy_pct": 8.1437776623456,
+     "no_eligible_pct": 85.95319359249557,
+     "warp_cycles_per_inst": 9.11580449014201,
+     "mem_pct": 81.64337394678748,
+     "top_stall": "waiting for a scoreboard dependency on a L1TEX (local, global, surface, texture) operation",
+     "top_stall_time_share_pct": 100.0,
+     "top_stall_pct_of_warp_cycles": 51.55384615384615,
+     "grids": [
+      "128",
+      "960",
+      "240"
+     ],
+     "sm_pct": 19.278236943220104,
+     "dram_pct": 81.64337394678748,
+     "l1_pct": 22.900960667333802,
+     "l2_pct": 28.04165489003812,
+     "highest_unit": "DRAM"
+    },
+    {
+     "name": "fmha_cutlassF_bf16_aligned_32x128_gmem_sm80(PyTorchMemEffAttention::AttentionKernel<cutlass::bfloat16_t, arch::Sm80, 1, 32, 128, 65536, 1, 1>::Params)",
+     "family": "fmha_cutlassF_bf16_aligned_32x128_gmem_sm80",
+     "launches": 2,
+     "ncu_ms": 0.43895,
+     "ncu_ms_min": 0.21917,
+     "ncu_ms_max": 0.21978,
+     "torch_pct": 12.707127097871414,
+     "torch_id": "b6b7f9",
+     "family_torch_pct": 12.707127097871414,
+     "torch_ms": 562.873434000017,
+     "torch_calls": 3024,
+     "torch_blocks_pct": {
+      "attention:sliding": 95.7514948200597,
+      "attention:full": 4.248505179940301
+     },
+     "fp32_peak_pct": null,
+     "occ_pct": 8.33,
+     "occ_theo_pct": 8.33,
+     "issue_busy_pct": 14.48499305160041,
+     "no_eligible_pct": 85.51001389679917,
+     "warp_cycles_per_inst": 6.905006948399591,
+     "mem_pct": 82.70488187720699,
+     "top_stall": "(no stall rule fired)",
+     "top_stall_time_share_pct": 100.0,
+     "top_stall_pct_of_warp_cycles": null,
+     "grids": [
+      "256"
+     ],
+     "sm_pct": 15.90998610320082,
+     "dram_pct": 82.70488187720699,
+     "l1_pct": 18.06998610320082,
+     "l2_pct": 28.64,
+     "highest_unit": "DRAM"
+    },
+    {
+     "name": "void at::reduce_kernel<512, 1, at::ReduceOp<float, at::MeanOps<float, float, float, float>, unsigned int, float, 4, 4>>(T3)",
+     "family": "at::reduce_kernel",
+     "launches": 13,
+     "ncu_ms": 0.17942,
+     "ncu_ms_min": 0.007200000000000001,
+     "ncu_ms_max": 0.01955,
+     "torch_pct": 2.187070788568708,
+     "torch_id": "b057ab",
+     "family_torch_pct": 2.2030689339567093,
+     "torch_ms": 96.87823500002668,
+     "torch_calls": 21231,
+     "torch_blocks_pct": {
+      "other": 77.70620201739982,
+      "attention:sliding": 18.25923954954241,
+      "attention:full": 4.034558433057773
+     },
+     "fp32_peak_pct": null,
+     "occ_pct": 33.24220098093859,
+     "occ_theo_pct": 100.0,
+     "issue_busy_pct": 12.2652675287036,
+     "no_eligible_pct": 87.69218537509754,
+     "warp_cycles_per_inst": 33.58023353026419,
+     "mem_pct": 2.557522015382901,
+     "top_stall": "waiting for a scoreboard dependency on a L1TEX (local, global, surface, texture) operation",
+     "top_stall_time_share_pct": 75.69390257496377,
+     "top_stall_pct_of_warp_cycles": 69.17142857142858,
+     "grids": [
+      "1",
+      "8",
+      "16"
+     ],
+     "sm_pct": 0.2757117378218705,
+     "dram_pct": 2.557522015382901,
+     "l1_pct": 34.34522071118047,
+     "l2_pct": 1.48489298851856,
+     "highest_unit": "L1/TEX"
+    }
+   ]
+  }
+ ]
+}

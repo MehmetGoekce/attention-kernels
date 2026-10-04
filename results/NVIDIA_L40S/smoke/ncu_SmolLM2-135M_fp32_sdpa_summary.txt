@@ -1,0 +1,84 @@
+Nsight Compute, model HuggingFaceTB/SmolLM2-135M, dtype fp32, attn sdpa
+
+Columns: torch% = share of GPU kernel time of this exact kernel in stage 1 (torch.profiler); fam% = share of its family;
+n = launches profiled by ncu; ncu ms = their summed duration under ncu (GPU clocks locked to base, so not comparable to stage 1);
+SM/DRAM/L1/L2 = throughput in % of the peak of that unit, weighted by launch duration; highest = the unit with the highest value;
+fp32pk% = share of the fp32 peak reported by the roofline rule (counts fp32 instructions; for bf16 tensor-core kernels read with care);
+occ = achieved, theo = theoretical occupancy; slots% = issue slots busy. These are counter values, not explanations.
+
+--- prompt 512 tokens, prefill (one forward pass)
+run: ok, 30 s, 60 launches profiled of 911 expected (limit 60), mode start-stop
+  torch%   fam%     n    ncu ms |    SM%  DRAM%    L1%    L2% highest      | fp32pk%   occ%  theo% slots% | kernel / top stall reason
+       -   17.1     2      0.24 |   10.9    2.3   28.4   11.1 L1/TEX       |       -    8.3   16.7   23.7 | fmha_cutlassF_f32_aligned_64x64_rf_sm80(PyTorchMemEffAttention::AttentionKernel<float, cut
+                                | grid sizes 72; stall: (no stall rule fired)
+    12.3   12.3     2      0.08 |   40.2    8.8   59.9   24.7 L1/TEX       |    21.0   16.8   25.0   41.4 | ampere_sgemm_32x32_sliced1x4_tn
+                                | grid sizes 288; stall: (no stall rule fired)
+       -      -    16      0.09 |   11.9   26.6   11.5   12.4 DRAM         |       -   45.6  100.0   19.9 | void at::elementwise_kernel<128, 2, void at::gpu_kernel_impl_nocast<at::BinaryFunctor<floa
+                                | grid sizes 1152, 384; stall: waiting for a scoreboard dependency on a L1TEX (local, global, surface, texture) operation (49 % of warp cycles between instructions; launches with this reason = 100 % of profiled time)
+       -      -     4      0.03 |    1.6   47.4   11.5   16.8 DRAM         |       -   14.7  100.0    1.6 | void at::vectorized_elementwise_kernel<4, at::CUDAFunctor_add<float>, std::array<char *, 3
+                                | grid sizes 288; stall: waiting for a scoreboard dependency on a L1TEX (local, global, surface, texture) operation (80 % of warp cycles between instructions; launches with this reason = 100 % of profiled time)
+       -      -     4      0.02 |    9.8   34.8    8.2   12.1 DRAM         |       -   39.6  100.0   14.6 | void at::elementwise_kernel<128, 2, void at::gpu_kernel_impl_nocast<at::CUDAFunctor_add<fl
+                                | grid sizes 1152, 384; stall: waiting for a scoreboard dependency on a L1TEX (local, global, surface, texture) operation (55 % of warp cycles between instructions; launches with this reason = 100 % of profiled time)
+       -      -     5      0.02 |    1.6   31.5   11.6   13.6 DRAM         |       -   13.3  100.0    2.2 | void at::vectorized_elementwise_kernel<4, void at::<unnamed>::pow_tensor_scalar_kernel_imp
+                                | grid sizes 288; stall: waiting for a scoreboard dependency on a L1TEX (local, global, surface, texture) operation (66 % of warp cycles between instructions; launches with this reason = 100 % of profiled time)
+       -      -     2      0.02 |    2.4   70.7   13.9   25.2 DRAM         |       -   31.8  100.0    1.9 | void at::vectorized_elementwise_kernel<4, at::BinaryFunctor<float, float, float, binary_in
+                                | grid sizes 768; stall: waiting for a scoreboard dependency on a L1TEX (local, global, surface, texture) operation (89 % of warp cycles between instructions; launches with this reason = 100 % of profiled time)
+       -      -     4      0.02 |    4.9   11.9    4.3    5.8 DRAM         |       -   20.7  100.0    8.8 | void at::elementwise_kernel<128, 2, void at::gpu_kernel_impl_nocast<at::neg_kernel_cuda(at
+                                | grid sizes 576, 192; stall: waiting for a scoreboard dependency on a L1TEX (local, global, surface, texture) operation (40 % of warp cycles between instructions; launches with this reason = 53 % of profiled time)
+       -      -     2      0.02 |   11.7   49.7   17.6   20.8 DRAM         |     6.0   33.7  100.0   16.8 | void at::vectorized_elementwise_kernel<4, at::<unnamed>::silu_kernel(at::TensorIteratorBas
+                                | grid sizes 768; stall: waiting for a scoreboard dependency on a L1TEX (local, global, surface, texture) operation (73 % of warp cycles between instructions; launches with this reason = 100 % of profiled time)
+       -      -     5      0.02 |    0.0    0.3  107.6    0.6 L1/TEX       |       -    8.3  100.0    7.3 | void at::vectorized_elementwise_kernel<4, at::CUDAFunctorOnSelf_add<float>, std::array<cha
+                                | grid sizes 1; stall: waiting for an immediate constant cache (IMC) miss (40 % of warp cycles between instructions; launches with this reason = 100 % of profiled time)
+       -      -     4      0.01 |    0.0    0.3   97.8    0.7 L1/TEX       |     0.0    8.3  100.0   10.2 | void at::vectorized_elementwise_kernel<4, at::rsqrt_kernel_cuda(at::TensorIteratorBase &):
+                                | grid sizes 1; stall: waiting for an immediate constant cache (IMC) miss (37 % of warp cycles between instructions; launches with this reason = 100 % of profiled time)
+       -      -     4      0.01 |    0.0    0.2  168.5    0.6 L1/TEX       |     0.0    8.2  100.0    3.6 | void at::vectorized_elementwise_kernel<2, at::FillFunctor<long>, std::array<char *, 1>, 0>
+                                | grid sizes 1; stall: waiting for an immediate constant cache (IMC) miss (65 % of warp cycles between instructions; launches with this reason = 100 % of profiled time)
+       -      -     2      0.01 |    0.3    5.2   10.3    2.6 L1/TEX       |       -    8.2  100.0    2.2 | void at::vectorized_elementwise_kernel<4, at::AUnaryFunctor<float, float, float, binary_in
+                                | grid sizes 32; stall: waiting for an immediate constant cache (IMC) miss (43 % of warp cycles between instructions; launches with this reason = 100 % of profiled time)
+       -      -     1      0.01 |    0.9    4.2    4.5    3.4 L1/TEX       |       -    8.3  100.0    6.6 | void at::vectorized_elementwise_kernel<4, at::cos_kernel_cuda(at::TensorIteratorBase &)::[
+                                | grid sizes 32; stall: waiting for an immediate constant cache (IMC) miss (41 % of warp cycles between instructions; launches with this reason = 100 % of profiled time)
+       -      -     1      0.01 |    0.9    4.2    4.7    3.5 L1/TEX       |       -    8.3  100.0    6.7 | void at::vectorized_elementwise_kernel<4, at::sin_kernel_cuda(at::TensorIteratorBase &)::[
+                                | grid sizes 32; stall: waiting for an immediate constant cache (IMC) miss (40 % of warp cycles between instructions; launches with this reason = 100 % of profiled time)
+       -      -     1      0.00 |    0.0    0.4   95.1    0.6 L1/TEX       |     0.0    8.1  100.0    7.7 | void at::vectorized_elementwise_kernel<2, at::CUDAFunctorOnSelf_add<long>, std::array<char
+                                | grid sizes 1; stall: waiting for an immediate constant cache (IMC) miss (41 % of warp cycles between instructions; launches with this reason = 100 % of profiled time)
+       -      -     1      0.00 |    0.0    0.3  112.7    0.7 L1/TEX       |     0.0    7.5  100.0    7.9 | void at::vectorized_elementwise_kernel<4, at::AUnaryFunctor<long, long, bool, at::<unnamed
+                                | grid sizes 1; stall: waiting for an immediate constant cache (IMC) miss (46 % of warp cycles between instructions; launches with this reason = 100 % of profiled time)
+
+--- prompt 512 tokens, decode (2 decode steps)
+run: ok, 33 s, 60 launches profiled of 2066 expected (limit 60), mode start-stop
+  torch%   fam%     n    ncu ms |    SM%  DRAM%    L1%    L2% highest      | fp32pk%   occ%  theo% slots% | kernel / top stall reason
+       -   39.2     2      0.26 |    2.5    0.9   29.8    2.4 L1/TEX       |       -    8.3   16.7   24.6 | fmha_cutlassF_f32_aligned_64x64_rf_sm80(PyTorchMemEffAttention::AttentionKernel<float, cut
+                                | grid sizes 9; stall: (no stall rule fired)
+       -   22.1    10      0.08 |    4.8   23.0   12.5    8.1 DRAM         |       -    9.1   83.3    7.7 | void gemv2T_kernel_val<int, int, float, float, float, float, 128, 16, 2, 2, 0, 0, cublasGe
+                                | grid sizes 72, 24, 192; stall: waiting for a scoreboard dependency on a L1TEX (local, global, surface, texture) operation (49 % of warp cycles between instructions; launches with this reason = 100 % of profiled time)
+       -      -    11      0.05 |    0.0    0.4   40.1    0.9 L1/TEX       |       -    7.5  100.0    3.2 | void at::elementwise_kernel<128, 2, void at::gpu_kernel_impl_nocast<at::BinaryFunctor<floa
+                                | grid sizes 3, 1; stall: waiting for an immediate constant cache (IMC) miss (48 % of warp cycles between instructions; launches with this reason = 100 % of profiled time)
+       -      -     7      0.02 |    0.0    0.4  103.5    0.6 L1/TEX       |       -    8.2  100.0    8.1 | void at::vectorized_elementwise_kernel<4, at::CUDAFunctor_add<float>, std::array<char *, 3
+                                | grid sizes 1; stall: waiting for an immediate constant cache (IMC) miss (39 % of warp cycles between instructions; launches with this reason = 100 % of profiled time)
+       -      -     4      0.02 |    0.0    0.4   61.1    0.9 L1/TEX       |       -    6.9  100.0    2.5 | void at::elementwise_kernel<128, 2, void at::gpu_kernel_impl_nocast<at::neg_kernel_cuda(at
+                                | grid sizes 2, 1; stall: waiting for an immediate constant cache (IMC) miss (54 % of warp cycles between instructions; launches with this reason = 100 % of profiled time)
+       -      -     5      0.01 |    0.0    0.2  168.4    0.6 L1/TEX       |     0.0    8.2  100.0    3.6 | void at::vectorized_elementwise_kernel<2, at::FillFunctor<long>, std::array<char *, 1>, 0>
+                                | grid sizes 1; stall: waiting for an immediate constant cache (IMC) miss (65 % of warp cycles between instructions; launches with this reason = 100 % of profiled time)
+       -      -     4      0.01 |    0.0    0.5   87.8    0.6 L1/TEX       |       -    8.3  100.0    7.4 | void at::vectorized_elementwise_kernel<4, at::BinaryFunctor<float, float, float, binary_in
+                                | grid sizes 1, 2; stall: waiting for an immediate constant cache (IMC) miss (38 % of warp cycles between instructions; launches with this reason = 100 % of profiled time)
+       -      -     3      0.01 |    0.0    0.3  104.5    0.6 L1/TEX       |       -    8.3  100.0    6.9 | void at::vectorized_elementwise_kernel<4, void at::<unnamed>::pow_tensor_scalar_kernel_imp
+                                | grid sizes 1; stall: waiting for an immediate constant cache (IMC) miss (40 % of warp cycles between instructions; launches with this reason = 100 % of profiled time)
+       -      -     3      0.01 |    0.0    0.3  111.3    0.7 L1/TEX       |     0.0    7.6  100.0   10.2 | void at::vectorized_elementwise_kernel<4, at::rsqrt_kernel_cuda(at::TensorIteratorBase &):
+                                | grid sizes 1; stall: waiting for an immediate constant cache (IMC) miss (47 % of warp cycles between instructions; launches with this reason = 100 % of profiled time)
+       -      -     1      0.01 |    9.8   49.8   24.9   17.9 DRAM         |       -   16.6   16.7   11.7 | std::enable_if<!T7, void>::type internal::kernel<int, int, float, float, float, float, 0, 
+                                | grid sizes 72; stall: waiting for a scoreboard dependency on a L1TEX (local, global, surface, texture) operation (50 % of warp cycles between instructions; launches with this reason = 100 % of profiled time)
+       -      -     3      0.01 |    0.0    0.2  126.3    0.6 L1/TEX       |       -    7.5  100.0    7.0 | void at::vectorized_elementwise_kernel<4, at::CUDAFunctorOnSelf_add<float>, std::array<cha
+                                | grid sizes 1; stall: waiting for an immediate constant cache (IMC) miss (53 % of warp cycles between instructions; launches with this reason = 100 % of profiled time)
+       -      -     2      0.01 |    0.0    0.2  120.5    0.6 L1/TEX       |       -    7.6  100.0    6.6 | void at::vectorized_elementwise_kernel<4, at::AUnaryFunctor<float, float, float, binary_in
+                                | grid sizes 1; stall: waiting for an immediate constant cache (IMC) miss (50 % of warp cycles between instructions; launches with this reason = 100 % of profiled time)
+       -      -     1      0.00 |    0.0    1.2   59.5    2.6 L1/TEX       |       -    8.3  100.0    4.8 | void at::vectorized_elementwise_kernel<4, at::cos_kernel_cuda(at::TensorIteratorBase &)::[
+                                | grid sizes 1; stall: waiting for an immediate constant cache (IMC) miss (45 % of warp cycles between instructions; launches with this reason = 100 % of profiled time)
+       -      -     1      0.00 |    0.0    1.2   61.9    2.7 L1/TEX       |       -    8.3  100.0    5.0 | void at::vectorized_elementwise_kernel<4, at::sin_kernel_cuda(at::TensorIteratorBase &)::[
+                                | grid sizes 1; stall: waiting for an immediate constant cache (IMC) miss (42 % of warp cycles between instructions; launches with this reason = 100 % of profiled time)
+       -      -     1      0.00 |    0.1    0.6   38.5    1.1 L1/TEX       |       -    8.3  100.0    9.3 | void at::vectorized_elementwise_kernel<4, at::<unnamed>::silu_kernel(at::TensorIteratorBas
+                                | grid sizes 2; stall: (no stall rule fired)
+       -      -     1      0.00 |    0.0    0.2  109.0    0.6 L1/TEX       |     0.0    7.3  100.0    7.1 | void at::vectorized_elementwise_kernel<2, at::CUDAFunctorOnSelf_add<long>, std::array<char
+                                | grid sizes 1; stall: waiting for an immediate constant cache (IMC) miss (52 % of warp cycles between instructions; launches with this reason = 100 % of profiled time)
+       -      -     1      0.00 |    0.0    0.3  114.1    0.7 L1/TEX       |     0.0    7.6  100.0    8.0 | void at::vectorized_elementwise_kernel<4, at::AUnaryFunctor<long, long, bool, at::<unnamed
+                                | grid sizes 1; stall: waiting for an immediate constant cache (IMC) miss (49 % of warp cycles between instructions; launches with this reason = 100 % of profiled time)
+

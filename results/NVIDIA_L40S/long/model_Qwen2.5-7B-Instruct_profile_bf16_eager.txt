@@ -1,0 +1,53 @@
+NVIDIA L40S, torch 2.6.0+cu124, 968 MB free of 45484 MB
+model Qwen/Qwen2.5-7B-Instruct, prompt 8192 tokens, 64 new tokens, 5 runs (median, min-max), greedy, KV cache
+dtype bf16, attn eager, batch 1
+
+wall time without profiler            5431.8 ms
+wall time under the profiler          5455.8 ms
+GPU kernel time, summed               5387.4 ms =  99.2 % of the unprofiled wall time
+  Approximate: kernel times come from the profiled run. The rest is time in which
+  the GPU waits for Python and the framework.
+
+Share of GPU kernel time by block (profiler ranges set by module hooks: 28 attention + 28 MLP modules):
+  attention blocks (q/k/v/o projections + the attention op)  102.2 %
+  MLP blocks                                                  26.7 %
+  everything else (embeddings, norms, LM head, KV cache)     -28.9 %
+  CPU<->GPU memcpy (part of the lines above)                   0.0 %
+
+Selected operators, inclusive GPU time as share of kernel time:
+  aten::softmax                             36.2 %   (1792 calls)
+  aten::bmm                                 14.2 %   (3648 calls)
+  aten::matmul                              44.9 %   (10880 calls)
+  aten::linear                              33.4 %   (12608 calls)
+  aten::cat                                  1.8 %   (7239 calls)
+  aten::copy_                               42.0 %   (14876 calls)
+  Under 'eager' the attention matmul cannot be told apart by name from other matmuls;
+  only softmax can. The attention-block line above is the reliable number.
+
+Top operators by self GPU time:
+  Unrecognized                                                    1914.4 ms  35.5 %    2544 calls
+  aten::mm                                                        1606.0 ms  29.8 %    7232 calls
+  aten::copy_                                                     1269.1 ms  23.6 %   14876 calls
+  aten::bmm                                                        654.7 ms  12.2 %    3648 calls
+  aten::_softmax                                                   633.6 ms  11.8 %    1792 calls
+  aten::add                                                        509.8 ms   9.5 %   12672 calls
+  aten::mul                                                        414.0 ms   7.7 %   18176 calls
+  aten::addmm                                                      132.0 ms   2.4 %    5376 calls
+  aten::cat                                                         83.8 ms   1.6 %    7239 calls
+  aten::silu                                                        26.3 ms   0.5 %    1792 calls
+  aten::pow                                                         24.0 ms   0.4 %    3648 calls
+  aten::mean                                                        17.8 ms   0.3 %    3648 calls
+
+Top GPU kernels:
+  std::enable_if<!(false), void>::type internal::gemvx::kernel     998.3 ms  18.5 %    8820 calls
+  void at::native::(anonymous namespace)::cunn_SoftMaxForwardS     626.9 ms  11.6 %     448 calls
+  void at::native::unrolled_elementwise_kernel<at::native::dir     510.2 ms   9.5 %    5588 calls
+  void at::native::vectorized_elementwise_kernel<4, at::native     497.4 ms   9.2 %    5652 calls
+  void at::native::elementwise_kernel<128, 4, at::native::gpu_     485.7 ms   9.0 %    1876 calls
+  void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_re     467.3 ms   8.7 %     113 calls
+  void at::native::vectorized_elementwise_kernel<4, at::native     315.5 ms   5.9 %    1820 calls
+  void at::native::elementwise_kernel<128, 4, at::native::gpu_     260.1 ms   4.8 %    3612 calls
+  std::enable_if<!(false), void>::type internal::gemvx::kernel     235.8 ms   4.4 %    3591 calls
+  ampere_bf16_s16816gemm_bf16_256x128_ldg8_f2f_stages_32x3_tn      169.8 ms   3.2 %      28 calls
+  ampere_bf16_s16816gemm_bf16_128x256_ldg8_f2f_nn                  168.9 ms   3.1 %      28 calls
+  std::enable_if<true, void>::type internal::gemvx::kernel<int     121.7 ms   2.3 %     896 calls

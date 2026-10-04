@@ -1,0 +1,29 @@
+{
+  "meta": {
+    "model": "HuggingFaceTB/SmolLM2-135M",
+    "gpu": "NVIDIA L40S",
+    "torch": "2.6.0+cu124",
+    "prompt_tokens": 512,
+    "new_tokens": 128
+  },
+  "data": {
+    "wall_ms": 1652.2444439999617,
+    "wall_profiled_ms": 3297.6742309999736,
+    "gpu_kernel_ms": 387.07083400002165,
+    "gpu_busy_pct": 23.426971439102054,
+    "attention_block_pct": 51.1015712436687,
+    "mlp_block_pct": 24.193460931230412,
+    "memcpy_pct": 0.1013473415045972,
+    "operators_inclusive_pct": {
+      "aten::softmax": 2.5849532233184873,
+      "aten::bmm": 5.459536122010917,
+      "aten::matmul": 50.03188434496296,
+      "aten::linear": 44.57234822295205,
+      "aten::cat": 8.296949596564302,
+      "aten::copy_": 4.73043287989075
+    },
+    "dtype": "fp32",
+    "attn": "eager",
+    "batch": 1
+  }
+}

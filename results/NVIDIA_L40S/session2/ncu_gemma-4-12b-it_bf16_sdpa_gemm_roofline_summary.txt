@@ -1,0 +1,14 @@
+Nsight Compute, model google/gemma-4-12b-it, dtype bf16, attn sdpa
+
+Columns: torch% = share of GPU kernel time of this exact kernel in stage 1 (torch.profiler); fam% = share of its family;
+n = launches profiled by ncu; ncu ms = their summed duration under ncu (GPU clocks locked to base, so not comparable to stage 1);
+SM/DRAM/L1/L2 = throughput in % of the peak of that unit, weighted by launch duration; highest = the unit with the highest value;
+fp32pk% = share of the fp32 peak reported by the roofline rule (counts fp32 instructions; for bf16 tensor-core kernels read with care);
+occ = achieved, theo = theoretical occupancy; slots% = issue slots busy. These are counter values, not explanations.
+
+--- prompt 8192 tokens, prefill (one forward pass)
+run: ok, 99 s, 7 launches profiled of 7 expected (limit 7), mode start-stop
+  torch%   fam%     n    ncu ms |    SM%  DRAM%    L1%    L2% highest      | fp32pk%   occ%  theo% slots% | kernel / top stall reason
+    33.3   33.3     7     25.62 |   92.8   17.7   36.6   40.2 Compute (SM) |       -   16.7   16.7   13.3 | void Kernel2<cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_256x128_32x3_tn_align8>(Params)
+                                | grid sizes 1024, 512, 4096; stall: waiting for the execution pipe to be available (69 % of warp cycles between instructions; launches with this reason = 100 % of profiled time)
+

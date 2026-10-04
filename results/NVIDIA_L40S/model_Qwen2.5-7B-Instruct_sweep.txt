@@ -1,0 +1,9 @@
+NVIDIA L40S, torch 2.6.0+cu124, 45052 MB free of 45484 MB
+model Qwen/Qwen2.5-7B-Instruct, prompt 512 tokens, 128 new tokens, 5 runs (median, min-max), greedy, KV cache
+baseline bf16 sdpa b1  |     44.0 tok/s (44.0-44.0) |  x1.00 | prefill     48.0 ms | peak   14760 MB | run    184 MB | load   2.6 s
+attn eager             |     44.3 tok/s (44.3-44.3) |  x1.01 | prefill     52.5 ms | peak   14761 MB | run    184 MB | load   3.1 s
+dtype fp32             |     23.2 tok/s (23.2-23.2) |  x0.53 | prefill    271.8 ms | peak   29580 MB | run    379 MB | load   6.5 s
+dtype fp16             |     44.0 tok/s (44.0-44.0) |  x1.00 | prefill     49.1 ms | peak   14760 MB | run    184 MB | load   4.5 s
+batch 4                |    150.0 tok/s (149.9-150.0) |  x3.41 | prefill    167.1 ms | peak   15316 MB | run    740 MB | load   2.5 s
+batch 16               |    463.3 tok/s (463.3-463.5) | x10.53 | prefill    754.0 ms | peak   17515 MB | run   2938 MB | load   2.5 s
+torch.compile          |     47.6 tok/s (47.6-47.6) |  x1.08 | prefill     46.3 ms | peak   14788 MB | run    212 MB | load   2.4 s

@@ -1,0 +1,29 @@
+{
+  "meta": {
+    "model": "google/gemma-4-12b-it",
+    "gpu": "NVIDIA L40S",
+    "torch": "2.14.1+cu126",
+    "transformers": "5.18.0",
+    "prompt_tokens": 8192,
+    "new_tokens": 64,
+    "all_logits": false
+  },
+  "data": {
+    "dtype": "bf16",
+    "attn": "eager",
+    "batch": 1,
+    "compile": false,
+    "load_s": 5.607878694000647,
+    "weights_mb": 22884.40185546875,
+    "decode_tok_s": 21.526490189940972,
+    "decode_tok_s_min": 21.52616981584156,
+    "decode_tok_s_max": 21.530257200248567,
+    "prefill_ms": 4213.014676999592,
+    "prefill_tok_s": 1944.4508571791034,
+    "total_s": 7.139129279999906,
+    "peak_mem_mb": 36456.89013671875,
+    "run_mem_mb": 13564.23828125,
+    "runs": 3,
+    "status": "ok"
+  }
+}

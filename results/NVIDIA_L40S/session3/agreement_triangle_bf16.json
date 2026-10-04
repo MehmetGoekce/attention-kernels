@@ -1,0 +1,56 @@
+[
+ {
+  "n": 4096,
+  "pair": "sdpa vs patched",
+  "positions": 1024,
+  "top1_agreement_pct": 92.7734375,
+  "mean_abs_logit_diff": 0.2795812487602234,
+  "max_abs_logit_diff": 28.625,
+  "mean_abs_top1_prob_diff": 0.03136643394827843
+ },
+ {
+  "n": 4096,
+  "pair": "sdpa vs eager",
+  "positions": 1024,
+  "top1_agreement_pct": 91.69921875,
+  "mean_abs_logit_diff": 0.44736239314079285,
+  "max_abs_logit_diff": 22.96875,
+  "mean_abs_top1_prob_diff": 0.04274623095989227
+ },
+ {
+  "n": 4096,
+  "pair": "patched vs eager",
+  "positions": 1024,
+  "top1_agreement_pct": 90.13671875,
+  "mean_abs_logit_diff": 0.44231998920440674,
+  "max_abs_logit_diff": 33.0625,
+  "mean_abs_top1_prob_diff": 0.04431132599711418
+ },
+ {
+  "n": 8192,
+  "pair": "sdpa vs patched",
+  "positions": 1024,
+  "top1_agreement_pct": 95.21484375,
+  "mean_abs_logit_diff": 0.27901655435562134,
+  "max_abs_logit_diff": 22.5,
+  "mean_abs_top1_prob_diff": 0.02544941008090973
+ },
+ {
+  "n": 8192,
+  "pair": "sdpa vs eager",
+  "positions": 1024,
+  "top1_agreement_pct": 94.82421875,
+  "mean_abs_logit_diff": 0.2923666834831238,
+  "max_abs_logit_diff": 22.625,
+  "mean_abs_top1_prob_diff": 0.02519693784415722
+ },
+ {
+  "n": 8192,
+  "pair": "patched vs eager",
+  "positions": 1024,
+  "top1_agreement_pct": 95.8984375,
+  "mean_abs_logit_diff": 0.22844548523426056,
+  "max_abs_logit_diff": 10.4765625,
+  "mean_abs_top1_prob_diff": 0.02200494520366192
+ }
+]

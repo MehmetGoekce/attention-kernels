@@ -1,0 +1,9 @@
+f69f1ab1673274183561033b3f9a4d44  window_patch_bf16.json
+ec437ae4224eb2ad0ae449f03b96f716  agreement_bf16.json
+dd98f7d1a763dd501bbf80693b20886b  agreement_triangle_bf16.json
+e1ae391f1b8cdddd16ebc4a4284dc754  window_patch.py
+5abe4b8a1c5582cc008f1b4d4271ae56  agreement.py
+54a563eb53885f409a6d1b2cc9ff5b69  agreement2.py
+814af97465bcaf25f787808154f29448  run_patch.log
+61b5dc96923d74cac296809363443749  run_agree.log
+4ec51f8ccf4dc69ce118e3e4e142c87d  run_tri.log

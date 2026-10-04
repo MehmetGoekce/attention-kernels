@@ -1,0 +1,421 @@
+2026-10-03T19:46:40Z
+name, memory.total [MiB], memory.used [MiB], driver_version
+NVIDIA L40S, 46068 MiB, 1 MiB, 565.57.01
+Version 2024.3.2.0 (build 34861637) (public-release)
+torch 2.14.1+cu126 cuda 12.6 transformers 5.18.0
+annotated-doc==0.0.5
+
+##### [3 s] smoke test with HuggingFaceTB/SmolLM2-135M (both stages)
+NVIDIA L40S, torch 2.14.1+cu126, transformers 5.18.0, 44514 MB free of 45484 MB
+model HuggingFaceTB/SmolLM2-135M (LlamaForCausalLM), dtype fp32, attn sdpa, batch 1, greedy, hand-written KV-cache loop
+module ranges: 30 x attention, 30 x mlp
+=== prompt 512 tokens, 16 new tokens
+--- prefill (512 tokens in one forward pass)
+wall time without profiler       15.0 ms | GPU kernel time under the profiler        9.4 ms (62.4 % of the wall time; approximate, two different runs)
+share of kernel time by launching module: attention 45.8 %, mlp 43.6 %, other 10.6 %
+kernel families (same function, any template arguments):
+    share         ms   calls  var  family                                                     launched from
+    29.7%       2.78      60    1  ampere_sgemm_32x128_tn                                     mlp 100%
+    17.1%       1.60      30    1  fmha_cutlassF_f32_aligned_64x64_rf_sm80                    attention 100%
+    12.3%       1.15      60    1  ampere_sgemm_32x32_sliced1x4_tn                            attention 100%
+    10.5%       0.98      30    1  ampere_sgemm_128x64_tn                                     mlp 100%
+     8.0%       0.75     362    3  at::native::elementwise_kernel                             attention 62%, other 38%
+     6.4%       0.60     369   12  at::native::vectorized_elementwise_kernel                  other 57%, mlp 34%, attention 9%
+single kernels (full name in the .json, looked up by id):
+    share         ms   calls   mean us    max us  id     name                                                                   op / module
+    29.7%       2.78      60      46.4      52.2  dbe45c ampere_sgemm_32x128_tn                                                 aten::mm / mlp 100%
+                                                         input shapes of the op: [[512, 576], [576, 1536]]
+    17.1%       1.60      30      53.5      53.9  1d1ca4 fmha_cutlassF_f32_aligned_64x64_rf_sm80(PyTorchMemEffAttention::Attent aten::_efficient_attention_forward / attention 100%
+                                                         input shapes of the op: [[1, 512, 9, 64], [1, 512, 3, 64], [1, 512, 3, 64], [], [], [], [], [], [], [], [], [], [], []]
+    12.3%       1.15      60      19.2      19.4  16f31f ampere_sgemm_32x32_sliced1x4_tn                                        aten::mm / attention 100%
+                                                         input shapes of the op: [[512, 576], [576, 576]]
+    10.5%       0.98      30      32.8      33.6  119b3a ampere_sgemm_128x64_tn                                                 aten::mm / mlp 100%
+                                                         input shapes of the op: [[512, 1536], [1536, 576]]
+     6.0%       0.57      60       9.4       9.8  a1150b ampere_sgemm_64x32_sliced1x4_tn                                        aten::mm / attention 100%
+                                                         input shapes of the op: [[512, 576], [576, 192]]
+     5.6%       0.52     242       2.2       2.7  0d022f at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_noc aten::mul / other 54%, attention 46%
+                                                         input shapes of the op: [[576], [1, 512, 576]]
+--- decode (15 steps, one token each)
+wall time without profiler      208.1 ms | GPU kernel time under the profiler       63.8 ms (30.7 % of the wall time; approximate, two different runs)
+share of kernel time by launching module: attention 65.5 %, other 17.6 %, mlp 16.9 %
+kernel families (same function, any template arguments):
+    share         ms   calls  var  family                                                     launched from
+    39.2%      24.98     450    1  fmha_cutlassF_f32_aligned_64x64_rf_sm80                    attention 100%
+    22.1%      14.12    2700    1  gemv2T_kernel_val                                          attention 53%, mlp 47%
+    12.8%       8.15    7351   12  at::native::vectorized_elementwise_kernel                  other 64%, attention 22%, mlp 14%
+     8.6%       5.51     465    2  internal::gemvx::kernel                                    mlp 55%, other 45%
+     8.0%       5.08    3615    2  at::native::elementwise_kernel                             attention 74%, other 26%
+     3.2%       2.05     915    1  at::native::(anonymous namespace)::CatArrayBatchedCopy_vec attention 99%, other 1%
+single kernels (full name in the .json, looked up by id):
+    share         ms   calls   mean us    max us  id     name                                                                   op / module
+    39.2%      24.98     450      55.5      56.1  1d1ca4 fmha_cutlassF_f32_aligned_64x64_rf_sm80(PyTorchMemEffAttention::Attent aten::_efficient_attention_forward / attention 100%
+                                                         input shapes of the op: [[1, 1, 9, 64], [1, 527, 3, 64], [1, 527, 3, 64], [], [], [], [], [], [], [], [], [], [], []]
+    22.1%      14.12    2700       5.2       9.4  262bd1 gemv2T_kernel_val<int, int, float, float, float, float, 128, 16, 2, 2, aten::mm / attention 53%, mlp 47%
+                                                         input shapes of the op: [[1, 576], [576, 1536]]
+     6.1%       3.86    2715       1.4       1.6  0d022f at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_noc aten::mul / attention 66%, other 34%
+                                                         input shapes of the op: [[1, 1, 576], [1, 1, 1]]
+     4.8%       3.06     450       6.8       7.7  bb0f3c std::enable_if<!(false), void>::type internal::gemvx::kernel<int, int, aten::mm / mlp 100%
+                                                         input shapes of the op: [[1, 1536], [1536, 576]]
+     3.8%       2.45      15     163.5     164.7  e04247 std::enable_if<!(false), void>::type internal::gemvx::kernel<int, int, aten::mm / other 100%
+                                                         input shapes of the op: [[1, 576], [576, 49152]]
+     3.2%       2.05     915       2.2       2.9  000f8d at::native::(anonymous namespace)::CatArrayBatchedCopy_vectorized<at:: aten::cat / attention 99%, other 1%
+                                                         input shapes of the op: [[], []]
+written: results/NVIDIA_L40S/smoke/kernels_SmolLM2-135M_fp32_sdpa_p512.txt / .json
+  -> exit 0
+--- prompt 512 tokens, prefill (one forward pass)
+run: ok, 30 s, 60 launches profiled of 911 expected (limit 60), mode start-stop
+  torch%   fam%     n    ncu ms |    SM%  DRAM%    L1%    L2% highest      | fp32pk%   occ%  theo% slots% | kernel / top stall reason
+       -   17.1     2      0.24 |   10.9    2.3   28.4   11.1 L1/TEX       |       -    8.3   16.7   23.7 | fmha_cutlassF_f32_aligned_64x64_rf_sm80(PyTorchMemEffAttention::AttentionKernel<float, cut
+                                | grid sizes 72; stall: (no stall rule fired)
+    12.3   12.3     2      0.08 |   40.2    8.8   59.9   24.7 L1/TEX       |    21.0   16.8   25.0   41.4 | ampere_sgemm_32x32_sliced1x4_tn
+                                | grid sizes 288; stall: (no stall rule fired)
+       -      -    16      0.09 |   11.9   26.6   11.5   12.4 DRAM         |       -   45.6  100.0   19.9 | void at::elementwise_kernel<128, 2, void at::gpu_kernel_impl_nocast<at::BinaryFunctor<floa
+                                | grid sizes 1152, 384; stall: waiting for a scoreboard dependency on a L1TEX (local, global, surface, texture) operation (49 % of warp cycles between instructions; launches with this reason = 100 % of profiled time)
+       -      -     4      0.03 |    1.6   47.4   11.5   16.8 DRAM         |       -   14.7  100.0    1.6 | void at::vectorized_elementwise_kernel<4, at::CUDAFunctor_add<float>, std::array<char *, 3
+                                | grid sizes 288; stall: waiting for a scoreboard dependency on a L1TEX (local, global, surface, texture) operation (80 % of warp cycles between instructions; launches with this reason = 100 % of profiled time)
+       -      -     4      0.02 |    9.8   34.8    8.2   12.1 DRAM         |       -   39.6  100.0   14.6 | void at::elementwise_kernel<128, 2, void at::gpu_kernel_impl_nocast<at::CUDAFunctor_add<fl
+                                | grid sizes 1152, 384; stall: waiting for a scoreboard dependency on a L1TEX (local, global, surface, texture) operation (55 % of warp cycles between instructions; launches with this reason = 100 % of profiled time)
+       -      -     5      0.02 |    1.6   31.5   11.6   13.6 DRAM         |       -   13.3  100.0    2.2 | void at::vectorized_elementwise_kernel<4, void at::<unnamed>::pow_tensor_scalar_kernel_imp
+                                | grid sizes 288; stall: waiting for a scoreboard dependency on a L1TEX (local, global, surface, texture) operation (66 % of warp cycles between instructions; launches with this reason = 100 % of profiled time)
+       -      -     2      0.02 |    2.4   70.7   13.9   25.2 DRAM         |       -   31.8  100.0    1.9 | void at::vectorized_elementwise_kernel<4, at::BinaryFunctor<float, float, float, binary_in
+                                | grid sizes 768; stall: waiting for a scoreboard dependency on a L1TEX (local, global, surface, texture) operation (89 % of warp cycles between instructions; launches with this reason = 100 % of profiled time)
+       -      -     4      0.02 |    4.9   11.9    4.3    5.8 DRAM         |       -   20.7  100.0    8.8 | void at::elementwise_kernel<128, 2, void at::gpu_kernel_impl_nocast<at::neg_kernel_cuda(at
+                                | grid sizes 576, 192; stall: waiting for a scoreboard dependency on a L1TEX (local, global, surface, texture) operation (40 % of warp cycles between instructions; launches with this reason = 53 % of profiled time)
+       -      -     2      0.02 |   11.7   49.7   17.6   20.8 DRAM         |     6.0   33.7  100.0   16.8 | void at::vectorized_elementwise_kernel<4, at::<unnamed>::silu_kernel(at::TensorIteratorBas
+                                | grid sizes 768; stall: waiting for a scoreboard dependency on a L1TEX (local, global, surface, texture) operation (73 % of warp cycles between instructions; launches with this reason = 100 % of profiled time)
+       -      -     5      0.02 |    0.0    0.3  107.6    0.6 L1/TEX       |       -    8.3  100.0    7.3 | void at::vectorized_elementwise_kernel<4, at::CUDAFunctorOnSelf_add<float>, std::array<cha
+                                | grid sizes 1; stall: waiting for an immediate constant cache (IMC) miss (40 % of warp cycles between instructions; launches with this reason = 100 % of profiled time)
+       -      -     4      0.01 |    0.0    0.3   97.8    0.7 L1/TEX       |     0.0    8.3  100.0   10.2 | void at::vectorized_elementwise_kernel<4, at::rsqrt_kernel_cuda(at::TensorIteratorBase &):
+                                | grid sizes 1; stall: waiting for an immediate constant cache (IMC) miss (37 % of warp cycles between instructions; launches with this reason = 100 % of profiled time)
+       -      -     4      0.01 |    0.0    0.2  168.5    0.6 L1/TEX       |     0.0    8.2  100.0    3.6 | void at::vectorized_elementwise_kernel<2, at::FillFunctor<long>, std::array<char *, 1>, 0>
+                                | grid sizes 1; stall: waiting for an immediate constant cache (IMC) miss (65 % of warp cycles between instructions; launches with this reason = 100 % of profiled time)
+       -      -     2      0.01 |    0.3    5.2   10.3    2.6 L1/TEX       |       -    8.2  100.0    2.2 | void at::vectorized_elementwise_kernel<4, at::AUnaryFunctor<float, float, float, binary_in
+                                | grid sizes 32; stall: waiting for an immediate constant cache (IMC) miss (43 % of warp cycles between instructions; launches with this reason = 100 % of profiled time)
+       -      -     1      0.01 |    0.9    4.2    4.5    3.4 L1/TEX       |       -    8.3  100.0    6.6 | void at::vectorized_elementwise_kernel<4, at::cos_kernel_cuda(at::TensorIteratorBase &)::[
+                                | grid sizes 32; stall: waiting for an immediate constant cache (IMC) miss (41 % of warp cycles between instructions; launches with this reason = 100 % of profiled time)
+       -      -     1      0.01 |    0.9    4.2    4.7    3.5 L1/TEX       |       -    8.3  100.0    6.7 | void at::vectorized_elementwise_kernel<4, at::sin_kernel_cuda(at::TensorIteratorBase &)::[
+                                | grid sizes 32; stall: waiting for an immediate constant cache (IMC) miss (40 % of warp cycles between instructions; launches with this reason = 100 % of profiled time)
+       -      -     1      0.00 |    0.0    0.4   95.1    0.6 L1/TEX       |     0.0    8.1  100.0    7.7 | void at::vectorized_elementwise_kernel<2, at::CUDAFunctorOnSelf_add<long>, std::array<char
+                                | grid sizes 1; stall: waiting for an immediate constant cache (IMC) miss (41 % of warp cycles between instructions; launches with this reason = 100 % of profiled time)
+       -      -     1      0.00 |    0.0    0.3  112.7    0.7 L1/TEX       |     0.0    7.5  100.0    7.9 | void at::vectorized_elementwise_kernel<4, at::AUnaryFunctor<long, long, bool, at::<unnamed
+                                | grid sizes 1; stall: waiting for an immediate constant cache (IMC) miss (46 % of warp cycles between instructions; launches with this reason = 100 % of profiled time)
+--- prompt 512 tokens, decode (2 decode steps)
+run: ok, 33 s, 60 launches profiled of 2066 expected (limit 60), mode start-stop
+  torch%   fam%     n    ncu ms |    SM%  DRAM%    L1%    L2% highest      | fp32pk%   occ%  theo% slots% | kernel / top stall reason
+       -   39.2     2      0.26 |    2.5    0.9   29.8    2.4 L1/TEX       |       -    8.3   16.7   24.6 | fmha_cutlassF_f32_aligned_64x64_rf_sm80(PyTorchMemEffAttention::AttentionKernel<float, cut
+                                | grid sizes 9; stall: (no stall rule fired)
+       -   22.1    10      0.08 |    4.8   23.0   12.5    8.1 DRAM         |       -    9.1   83.3    7.7 | void gemv2T_kernel_val<int, int, float, float, float, float, 128, 16, 2, 2, 0, 0, cublasGe
+                                | grid sizes 72, 24, 192; stall: waiting for a scoreboard dependency on a L1TEX (local, global, surface, texture) operation (49 % of warp cycles between instructions; launches with this reason = 100 % of profiled time)
+       -      -    11      0.05 |    0.0    0.4   40.1    0.9 L1/TEX       |       -    7.5  100.0    3.2 | void at::elementwise_kernel<128, 2, void at::gpu_kernel_impl_nocast<at::BinaryFunctor<floa
+                                | grid sizes 3, 1; stall: waiting for an immediate constant cache (IMC) miss (48 % of warp cycles between instructions; launches with this reason = 100 % of profiled time)
+       -      -     7      0.02 |    0.0    0.4  103.5    0.6 L1/TEX       |       -    8.2  100.0    8.1 | void at::vectorized_elementwise_kernel<4, at::CUDAFunctor_add<float>, std::array<char *, 3
+                                | grid sizes 1; stall: waiting for an immediate constant cache (IMC) miss (39 % of warp cycles between instructions; launches with this reason = 100 % of profiled time)
+       -      -     4      0.02 |    0.0    0.4   61.1    0.9 L1/TEX       |       -    6.9  100.0    2.5 | void at::elementwise_kernel<128, 2, void at::gpu_kernel_impl_nocast<at::neg_kernel_cuda(at
+                                | grid sizes 2, 1; stall: waiting for an immediate constant cache (IMC) miss (54 % of warp cycles between instructions; launches with this reason = 100 % of profiled time)
+       -      -     5      0.01 |    0.0    0.2  168.4    0.6 L1/TEX       |     0.0    8.2  100.0    3.6 | void at::vectorized_elementwise_kernel<2, at::FillFunctor<long>, std::array<char *, 1>, 0>
+                                | grid sizes 1; stall: waiting for an immediate constant cache (IMC) miss (65 % of warp cycles between instructions; launches with this reason = 100 % of profiled time)
+       -      -     4      0.01 |    0.0    0.5   87.8    0.6 L1/TEX       |       -    8.3  100.0    7.4 | void at::vectorized_elementwise_kernel<4, at::BinaryFunctor<float, float, float, binary_in
+                                | grid sizes 1, 2; stall: waiting for an immediate constant cache (IMC) miss (38 % of warp cycles between instructions; launches with this reason = 100 % of profiled time)
+       -      -     3      0.01 |    0.0    0.3  104.5    0.6 L1/TEX       |       -    8.3  100.0    6.9 | void at::vectorized_elementwise_kernel<4, void at::<unnamed>::pow_tensor_scalar_kernel_imp
+                                | grid sizes 1; stall: waiting for an immediate constant cache (IMC) miss (40 % of warp cycles between instructions; launches with this reason = 100 % of profiled time)
+       -      -     3      0.01 |    0.0    0.3  111.3    0.7 L1/TEX       |     0.0    7.6  100.0   10.2 | void at::vectorized_elementwise_kernel<4, at::rsqrt_kernel_cuda(at::TensorIteratorBase &):
+                                | grid sizes 1; stall: waiting for an immediate constant cache (IMC) miss (47 % of warp cycles between instructions; launches with this reason = 100 % of profiled time)
+       -      -     1      0.01 |    9.8   49.8   24.9   17.9 DRAM         |       -   16.6   16.7   11.7 | std::enable_if<!T7, void>::type internal::kernel<int, int, float, float, float, float, 0, 
+                                | grid sizes 72; stall: waiting for a scoreboard dependency on a L1TEX (local, global, surface, texture) operation (50 % of warp cycles between instructions; launches with this reason = 100 % of profiled time)
+       -      -     3      0.01 |    0.0    0.2  126.3    0.6 L1/TEX       |       -    7.5  100.0    7.0 | void at::vectorized_elementwise_kernel<4, at::CUDAFunctorOnSelf_add<float>, std::array<cha
+                                | grid sizes 1; stall: waiting for an immediate constant cache (IMC) miss (53 % of warp cycles between instructions; launches with this reason = 100 % of profiled time)
+       -      -     2      0.01 |    0.0    0.2  120.5    0.6 L1/TEX       |       -    7.6  100.0    6.6 | void at::vectorized_elementwise_kernel<4, at::AUnaryFunctor<float, float, float, binary_in
+                                | grid sizes 1; stall: waiting for an immediate constant cache (IMC) miss (50 % of warp cycles between instructions; launches with this reason = 100 % of profiled time)
+       -      -     1      0.00 |    0.0    1.2   59.5    2.6 L1/TEX       |       -    8.3  100.0    4.8 | void at::vectorized_elementwise_kernel<4, at::cos_kernel_cuda(at::TensorIteratorBase &)::[
+                                | grid sizes 1; stall: waiting for an immediate constant cache (IMC) miss (45 % of warp cycles between instructions; launches with this reason = 100 % of profiled time)
+       -      -     1      0.00 |    0.0    1.2   61.9    2.7 L1/TEX       |       -    8.3  100.0    5.0 | void at::vectorized_elementwise_kernel<4, at::sin_kernel_cuda(at::TensorIteratorBase &)::[
+                                | grid sizes 1; stall: waiting for an immediate constant cache (IMC) miss (42 % of warp cycles between instructions; launches with this reason = 100 % of profiled time)
+       -      -     1      0.00 |    0.1    0.6   38.5    1.1 L1/TEX       |       -    8.3  100.0    9.3 | void at::vectorized_elementwise_kernel<4, at::<unnamed>::silu_kernel(at::TensorIteratorBas
+                                | grid sizes 2; stall: (no stall rule fired)
+       -      -     1      0.00 |    0.0    0.2  109.0    0.6 L1/TEX       |     0.0    7.3  100.0    7.1 | void at::vectorized_elementwise_kernel<2, at::CUDAFunctorOnSelf_add<long>, std::array<char
+                                | grid sizes 1; stall: waiting for an immediate constant cache (IMC) miss (52 % of warp cycles between instructions; launches with this reason = 100 % of profiled time)
+       -      -     1      0.00 |    0.0    0.3  114.1    0.7 L1/TEX       |     0.0    7.6  100.0    8.0 | void at::vectorized_elementwise_kernel<4, at::AUnaryFunctor<long, long, bool, at::<unnamed
+                                | grid sizes 1; stall: waiting for an immediate constant cache (IMC) miss (49 % of warp cycles between instructions; launches with this reason = 100 % of profiled time)
+written: results/NVIDIA_L40S/smoke/ncu_SmolLM2-135M_fp32_sdpa_summary.txt / .json (66 s)
+  -> exit 0
+
+##### [84 s] google/gemma-4-12b-it: download
+Fetching 7 files:   0%|          | 0/7 [00:00<?, ?it/s]Fetching 7 files: 100%|██████████| 7/7 [00:00<00:00, 2193.02it/s]
+downloaded to /ephemeral/cache/huggingface/hub/models--google--gemma-4-12b-it/snapshots/707f0a3b8a3c7ad586ed01e27eafbad8a27dd0f7 in 0 s
+  -> exit 0
+
+##### [84 s] google/gemma-4-12b-it: stage 1 (torch.profiler), sdpa, cases 512,8192
+NVIDIA L40S, torch 2.14.1+cu126, transformers 5.18.0, 21926 MB free of 45484 MB
+model google/gemma-4-12b-it (Gemma4UnifiedForConditionalGeneration), dtype bf16, attn sdpa, batch 1, greedy, hand-written KV-cache loop
+module ranges: 8 x attention:full, 40 x attention:sliding, 48 x mlp
+=== prompt 512 tokens, 64 new tokens
+--- prefill (512 tokens in one forward pass)
+wall time without profiler       89.5 ms | GPU kernel time under the profiler       80.7 ms (90.3 % of the wall time; approximate, two different runs)
+share of kernel time by launching module: mlp 56.1 %, attention:sliding 23.6 %, other 14.2 %, attention:full 6.2 %
+kernel families (same function, any template arguments):
+    share         ms   calls  var  family                                                     launched from
+    55.6%      44.93     160    3  cutlass::Kernel2                                           mlp 97%, attention:full 3%
+    12.3%       9.94     160    1  ampere_bf16_s16816gemm_bf16_128x128_ldg8_f2f_stages_64x3_t attention:sliding 100%
+     7.8%       6.30    1882   21  at::native::vectorized_elementwise_kernel                  other 45%, mlp 27%, attention:sliding 22%
+     7.2%       5.81    1096   11  at::native::elementwise_kernel                             other 46%, attention:sliding 45%, attention:full 9%
+     4.3%       3.51      48    1  fmha_cutlassF_bf16_aligned_32x128_gmem_sm80                attention:sliding 73%, attention:full 27%
+     3.5%       2.80       1    1  internal::gemvx::kernel                                    other 100%
+     3.2%       2.58     630    2  at::native::unrolled_elementwise_kernel                    other 66%, attention:sliding 28%, attention:full 6%
+     2.4%       1.91     338    2  at::native::reduce_kernel                                  other 71%, attention:sliding 24%, attention:full 5%
+     1.8%       1.44     194    2  at::native::(anonymous namespace)::CatArrayBatchedCopy     attention:sliding 85%, attention:full 15%, other 0%
+     1.6%       1.26       8    1  ampere_bf16_s16816gemm_bf16_256x128_ldg8_f2f_stages_32x3_t attention:full 100%
+     0.2%       0.14     129    1  Memset                                                     attention:sliding 63%, mlp 36%, other 1%
+     0.1%       0.07      16    1  cublasLt::splitKreduce_kernel                              attention:full 100%
+     0.0%       0.02       6    2  at::native::index_elementwise_kernel                       other 100%
+     0.0%       0.02      40    1  HtoD                                                       attention:sliding 100%
+     0.0%       0.01       9    1  (anonymous namespace)::elementwise_kernel_with_index       other 100%
+single kernels (full name in the .json, looked up by id):
+    share         ms   calls   mean us    max us  id     name                                                                   op / module
+    36.2%      29.22      96     304.3     324.6  cb6141 cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_256x128 aten::mm / mlp 100%
+                                                         input shapes of the op: [[512, 3840], [3840, 15360]]
+    19.3%      15.59      56     278.5     306.2  fe526a cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_128x256 aten::mm / mlp 92%, attention:full 8%
+                                                         input shapes of the op: [[512, 15360], [15360, 3840]]
+    12.3%       9.94     160      62.2      88.0  148290 ampere_bf16_s16816gemm_bf16_128x128_ldg8_f2f_stages_64x3_tn            aten::mm / attention:sliding 100%
+                                                         input shapes of the op: [[512, 3840], [3840, 2048]]
+     4.5%       3.64     626       5.8      11.4  0d022f at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_noc aten::mul / other 66%, attention:sliding 28%
+                                                         input shapes of the op: [[1, 512, 3840], [3840]]
+     4.3%       3.51      48      73.1     127.2  b6b7f9 fmha_cutlassF_bf16_aligned_32x128_gmem_sm80(PyTorchMemEffAttention::At aten::_efficient_attention_forward / attention:sliding 73%, attention:full 27%
+                                                         input shapes of the op: [[1, 512, 16, 256], [1, 512, 16, 256], [1, 512, 16, 256], [1, 16, 512, 512], [], [], [], [], [], [], [], [], [
+     3.5%       2.80       1    2797.3    2797.3  3384e0 std::enable_if<!(false), void>::type internal::gemvx::kernel<int, int, aten::mm / other 100%
+                                                         input shapes of the op: [[1, 3840], [3840, 262144]]
+     3.2%       2.58     628       4.1      10.5  64bf90 at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel aten::copy_ / other 66%, attention:sliding 28%
+                                                         input shapes of the op: [[1, 512, 3840], [1, 512, 3840], []]
+     2.4%       1.90     337       5.6       8.5  b057ab at::native::reduce_kernel<512, 1, at::native::ReduceOp<float, at::nati aten::mean / other 71%, attention:sliding 24%
+                                                         input shapes of the op: [[1, 512, 3840], [], [], []]
+     1.8%       1.47     337       4.4      11.3  6a8eb5 at::native::vectorized_elementwise_kernel<4, at::native::(anonymous na aten::pow / other 64%, attention:sliding 29%
+                                                         input shapes of the op: [[1, 512, 3840], []]
+     1.8%       1.43     192       7.4      17.1  7d76bd at::native::(anonymous namespace)::CatArrayBatchedCopy<at::native::(an aten::cat / attention:sliding 85%, attention:full 15%
+                                                         input shapes of the op: [[], []]
+     1.6%       1.27      64      19.8      28.3  56d3af at::native::vectorized_elementwise_kernel<4, at::native::BinaryFunctor aten::mul / mlp 98%, attention:full 2%
+                                                         input shapes of the op: [[1, 512, 15360], [1, 512, 15360]]
+     1.6%       1.26       8     156.9     163.7  0f8b9a ampere_bf16_s16816gemm_bf16_256x128_ldg8_f2f_stages_32x3_tn            aten::mm / attention:full 100%
+                                                         input shapes of the op: [[512, 3840], [3840, 8192]]
+     1.5%       1.25     225       5.6      17.9  4a3a28 at::native::elementwise_kernel<128, 4, at::native::gpu_kernel_impl_noc aten::mul / attention:sliding 65%, other 19%
+                                                         input shapes of the op: [[1, 512, 16, 256], [1, 512, 1, 256]]
+     1.3%       1.05     192       5.5      10.5  b633dc at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_a aten::add / other 72%, attention:sliding 22%
+                                                         input shapes of the op: [[1, 512, 3840], [1, 512, 3840], []]
+     1.3%       1.04     341       3.0       6.0  88d3d7 at::native::vectorized_elementwise_kernel<4, at::native::bfloat16_copy aten::copy_ / other 63%, attention:sliding 30%
+                                                         input shapes of the op: [[1, 512, 3840], [1, 512, 3840], []]
+--- decode (63 steps, one token each)
+wall time without profiler     2788.4 ms | GPU kernel time under the profiler     2626.9 ms (94.2 % of the wall time; approximate, two different runs)
+share of kernel time by launching module: mlp 55.8 %, attention:sliding 24.6 %, other 14.0 %, attention:full 5.6 %
+kernel families (same function, any template arguments):
+    share         ms   calls  var  family                                                     launched from
+    79.4%    2086.36   20727    2  internal::gemvx::kernel                                    mlp 70%, attention:sliding 17%, other 8%
+     5.7%     148.55  134737   24  at::native::vectorized_elementwise_kernel                  other 53%, attention:sliding 33%, attention:full 8%
+     4.3%     113.13   55566   10  at::native::elementwise_kernel                             attention:sliding 71%, other 23%, attention:full 6%
+     3.7%      98.42    3024    1  fmha_cutlassF_bf16_aligned_32x128_gmem_sm80                attention:sliding 76%, attention:full 24%
+     3.3%      85.49   39690    2  at::native::unrolled_elementwise_kernel                    other 66%, attention:sliding 28%, attention:full 6%
+     1.8%      46.03   21294    2  at::native::reduce_kernel                                  other 58%, attention:sliding 35%, attention:full 7%
+     1.1%      29.30    6678    3  at::native::(anonymous namespace)::CatArrayBatchedCopy_vec attention:sliding 88%, attention:full 11%, other 1%
+     0.5%      13.90    5544    1  at::native::(anonymous namespace)::CatArrayBatchedCopy     attention:sliding 90%, attention:full 10%
+     0.1%       3.43    2877    1  DtoD                                                       attention:sliding 79%, attention:full 16%, other 5%
+     0.0%       1.27     378    2  at::native::index_elementwise_kernel                       other 100%
+     0.0%       0.51     567    1  (anonymous namespace)::elementwise_kernel_with_index       other 100%
+     0.0%       0.15     126    1  _bmm_outer_product_kernel                                  other 100%
+     0.0%       0.13      63    1  at::native::(anonymous namespace)::indexSelectSmallIndex   other 100%
+     0.0%       0.12      63    1  at::native::(anonymous namespace)::CatArrayBatchedCopy_ali other 100%
+     0.0%       0.06      63    1  Memset                                                     other 100%
+single kernels (full name in the .json, looked up by id):
+    share         ms   calls   mean us    max us  id     name                                                                   op / module
+    65.7%    1725.57   10647     162.1    2801.2  3384e0 std::enable_if<!(false), void>::type internal::gemvx::kernel<int, int, aten::mm / mlp 84%, other 10%
+                                                         input shapes of the op: [[1, 3840], [3840, 15360]]
+    13.7%     360.80   10080      35.8      49.9  c8170c std::enable_if<!(false), void>::type internal::gemvx::kernel<int, int, aten::mm / attention:sliding 100%
+                                                         input shapes of the op: [[1, 3840], [3840, 2048]]
+     3.7%      98.42    3024      32.5      47.8  b6b7f9 fmha_cutlassF_bf16_aligned_32x128_gmem_sm80(PyTorchMemEffAttention::At aten::_efficient_attention_forward / attention:sliding 76%, attention:full 24%
+                                                         input shapes of the op: [[1, 1, 16, 256], [1, 573, 16, 256], [1, 573, 16, 256], [1, 16, 1, 573], [], [], [], [], [], [], [], [], [], [
+     3.2%      85.21   39564       2.2       2.8  64bf90 at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel aten::copy_ / other 66%, attention:sliding 28%
+                                                         input shapes of the op: [[3840], [3840], []]
+     1.7%      45.64   21231       2.1       2.5  b057ab at::native::reduce_kernel<512, 1, at::native::ReduceOp<float, at::nati aten::mean / other 58%, attention:sliding 35%
+                                                         input shapes of the op: [[1, 1, 3840], [], [], []]
+     1.5%      40.20   26775       1.5       1.6  0d022f at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_noc aten::mul / attention:sliding 48%, other 45%
+                                                         input shapes of the op: [[1, 1, 3840], [1, 1, 1]]
+     1.1%      28.33    6048       4.7       7.9  90b5d9 at::native::(anonymous namespace)::CatArrayBatchedCopy_vectorized<at:: aten::cat / attention:sliding 91%, attention:full 9%
+                                                         input shapes of the op: [[], []]
+     1.0%      27.46   14175       1.9       2.2  4a3a28 at::native::elementwise_kernel<128, 4, at::native::gpu_kernel_impl_noc aten::mul / attention:sliding 70%, other 22%
+                                                         input shapes of the op: [[1, 1, 16, 256], [1, 1, 1, 256]]
+     1.0%      27.04    5040       5.4       5.7  a13e62 at::native::elementwise_kernel<128, 4, at::native::gpu_kernel_impl_noc aten::copy_ / attention:sliding 100%
+                                                         input shapes of the op: [[1, 8, 2, 575, 256], [1, 8, 2, 575, 256], []]
+     0.9%      24.22   21483       1.1       1.2  88d3d7 at::native::vectorized_elementwise_kernel<4, at::native::bfloat16_copy aten::copy_ / other 60%, attention:sliding 33%
+                                                         input shapes of the op: [[1, 1, 3840], [1, 1, 3840], []]
+     0.9%      24.02   21231       1.1       1.2  6a8eb5 at::native::vectorized_elementwise_kernel<4, at::native::(anonymous na aten::pow / other 60%, attention:sliding 33%
+                                                         input shapes of the op: [[1, 1, 3840], []]
+     0.9%      23.13   21231       1.1       1.2  721268 at::native::vectorized_elementwise_kernel<4, at::native::rsqrt_kernel_ aten::pow / other 57%, attention:sliding 36%
+                                                         input shapes of the op: [[1, 1, 1], []]
+     0.8%      21.31   21231       1.0       1.3  0eb78b at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctorOn aten::add / other 58%, attention:sliding 35%
+                                                         input shapes of the op: [[1, 1, 1], [], []]
+     0.6%      15.35   12663       1.2       1.3  d4cf34 at::native::vectorized_elementwise_kernel<4, at::native::BinaryFunctor aten::mul / other 96%, attention:full 4%
+                                                         input shapes of the op: [[1, 1, 3840], [3840]]
+     0.5%      14.06   12096       1.2       1.2  b633dc at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_a aten::add / other 53%, attention:sliding 39%
+                                                         input shapes of the op: [[1, 1, 3840], [1, 1, 3840], []]
+written: /home/ubuntu/attention-kernels/results/NVIDIA_L40S/kernels_gemma-4-12b-it_bf16_sdpa_p512.txt / .json
+NVIDIA L40S, torch 2.14.1+cu126, transformers 5.18.0, 21926 MB free of 45484 MB
+model google/gemma-4-12b-it (Gemma4UnifiedForConditionalGeneration), dtype bf16, attn sdpa, batch 1, greedy, hand-written KV-cache loop
+module ranges: 8 x attention:full, 40 x attention:sliding, 48 x mlp
+=== prompt 8192 tokens, 64 new tokens
+--- prefill (8192 tokens in one forward pass)
+wall time without profiler     2282.6 ms | GPU kernel time under the profiler     2283.0 ms (100.0 % of the wall time; approximate, two different runs)
+share of kernel time by launching module: attention:sliding 40.2 %, mlp 29.6 %, other 16.9 %, attention:full 13.2 %
+kernel families (same function, any template arguments):
+    share         ms   calls  var  family                                                     launched from
+    34.2%     781.60      48    1  fmha_cutlassF_bf16_aligned_32x128_gmem_sm80                attention:sliding 73%, attention:full 27%
+    33.5%     764.65     320    1  cutlass::Kernel2                                           mlp 77%, attention:sliding 18%, attention:full 5%
+    14.1%     321.46    1882   21  at::native::vectorized_elementwise_kernel                  other 49%, mlp 26%, attention:sliding 19%
+    11.5%     263.51    1096   11  at::native::elementwise_kernel                             other 55%, attention:sliding 36%, attention:full 9%
+     3.1%      69.85     630    2  at::native::unrolled_elementwise_kernel                    other 66%, attention:sliding 28%, attention:full 7%
+     2.3%      52.01     338    2  at::native::reduce_kernel                                  other 70%, attention:sliding 23%, attention:full 7%
+     1.1%      25.46     194    2  at::native::(anonymous namespace)::CatArrayBatchedCopy     attention:sliding 81%, attention:full 19%, other 0%
+     0.1%       2.86       1    1  internal::gemvx::kernel                                    other 100%
+     0.1%       1.48       8    1  ampere_bf16_s16816gemm_bf16_256x128_ldg8_f2f_stages_32x3_t attention:full 100%
+     0.0%       0.06       1    1  at::native::vectorized_gather_kernel                       other 100%
+     0.0%       0.03       6    2  at::native::index_elementwise_kernel                       other 100%
+     0.0%       0.02      40    1  HtoD                                                       attention:sliding 100%
+     0.0%       0.01       9    1  (anonymous namespace)::elementwise_kernel_with_index       other 100%
+     0.0%       0.01       2    1  _bmm_outer_product_kernel                                  other 100%
+     0.0%       0.00       1    1  DtoD                                                       other 100%
+single kernels (full name in the .json, looked up by id):
+    share         ms   calls   mean us    max us  id     name                                                                   op / module
+    34.2%     781.60      48   16283.3   27725.3  b6b7f9 fmha_cutlassF_bf16_aligned_32x128_gmem_sm80(PyTorchMemEffAttention::At aten::_efficient_attention_forward / attention:sliding 73%, attention:full 27%
+                                                         input shapes of the op: [[1, 8192, 16, 256], [1, 8192, 16, 256], [1, 8192, 16, 256], [1, 16, 8192, 8192], [], [], [], [], [], [], [], 
+    33.5%     764.65     320    2389.5    4230.8  cb6141 cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_256x128 aten::mm / mlp 77%, attention:sliding 18%
+                                                         input shapes of the op: [[8192, 3840], [3840, 15360]]
+     8.6%     197.07     626     314.8     834.2  0d022f at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_noc aten::mul / other 69%, attention:sliding 25%
+                                                         input shapes of the op: [[1, 8192, 3840], [3840]]
+     4.8%     108.76     337     322.7     834.8  6a8eb5 at::native::vectorized_elementwise_kernel<4, at::native::(anonymous na aten::pow / other 69%, attention:sliding 25%
+                                                         input shapes of the op: [[1, 8192, 3840], []]
+     3.4%      78.73     341     230.9     616.9  88d3d7 at::native::vectorized_elementwise_kernel<4, at::native::bfloat16_copy aten::copy_ / other 69%, attention:sliding 25%
+                                                         input shapes of the op: [[1, 8192, 3840], [1, 8192, 3840], []]
+     3.1%      69.84     628     111.2     568.2  64bf90 at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel aten::copy_ / other 66%, attention:sliding 28%
+                                                         input shapes of the op: [[1, 8192, 3840], [1, 8192, 3840], []]
+     2.3%      52.02      64     812.8    1088.6  56d3af at::native::vectorized_elementwise_kernel<4, at::native::BinaryFunctor aten::mul / mlp 100%, attention:full 0%
+                                                         input shapes of the op: [[1, 8192, 15360], [1, 8192, 15360]]
+     2.3%      52.00     337     154.3     471.7  b057ab at::native::reduce_kernel<512, 1, at::native::ReduceOp<float, at::nati aten::mean / other 70%, attention:sliding 23%
+                                                         input shapes of the op: [[1, 8192, 3840], [], [], []]
+     2.0%      46.54     192     242.4     622.5  b633dc at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_a aten::add / other 58%, attention:sliding 32%
+                                                         input shapes of the op: [[1, 8192, 3840], [1, 8192, 3840], []]
+     1.4%      33.02      48     687.8     694.1  e1075f at::native::vectorized_elementwise_kernel<4, at::native::GeluCUDAKerne aten::gelu / mlp 100%
+                                                         input shapes of the op: [[1, 8192, 15360], []]
+     1.4%      31.52     225     140.1     436.6  4a3a28 at::native::elementwise_kernel<128, 4, at::native::gpu_kernel_impl_noc aten::mul / attention:sliding 61%, attention:full 21%
+                                                         input shapes of the op: [[1, 8192, 16, 256], [1, 8192, 1, 256]]
+     1.1%      25.43     192     132.4     554.7  7d76bd at::native::(anonymous namespace)::CatArrayBatchedCopy<at::native::(an aten::cat / attention:sliding 81%, attention:full 19%
+                                                         input shapes of the op: [[], []]
+     0.7%      15.65      48     326.0     331.9  60ce5b at::native::elementwise_kernel<128, 4, at::native::gpu_kernel_impl_noc aten::where / attention:sliding 84%, attention:full 16%
+                                                         input shapes of the op: [[1, 1, 8192, 8192], [], []]
+     0.5%      11.15      80     139.4     160.7  a13e62 at::native::elementwise_kernel<128, 4, at::native::gpu_kernel_impl_noc aten::copy_ / attention:sliding 100%
+                                                         input shapes of the op: [[1, 8, 2, 8192, 256], [1, 8, 2, 8192, 256], []]
+     0.3%       5.74      96      59.8     204.3  4fb2e2 at::native::elementwise_kernel<128, 4, at::native::gpu_kernel_impl_noc aten::neg / attention:sliding 71%, attention:full 29%
+                                                         input shapes of the op: [[1, 8192, 16, 128]]
+--- decode (63 steps, one token each)
+wall time without profiler     3379.9 ms | GPU kernel time under the profiler     3021.8 ms (89.4 % of the wall time; approximate, two different runs)
+share of kernel time by launching module: mlp 48.5 %, attention:sliding 24.9 %, attention:full 14.5 %, other 12.1 %
+kernel families (same function, any template arguments):
+    share         ms   calls  var  family                                                     launched from
+    69.0%    2084.21   20727    2  internal::gemvx::kernel                                    mlp 70%, attention:sliding 17%, other 8%
+    13.9%     420.99    3024    1  fmha_cutlassF_bf16_aligned_32x128_gmem_sm80                attention:full 72%, attention:sliding 28%
+     4.8%     146.13  132489   24  at::native::vectorized_elementwise_kernel                  other 54%, attention:sliding 32%, attention:full 8%
+     4.3%     128.95   55566   10  at::native::elementwise_kernel                             attention:sliding 74%, other 20%, attention:full 6%
+     3.0%      91.75   10584    1  at::native::(anonymous namespace)::CatArrayBatchedCopy     attention:sliding 99%, attention:full 1%
+     2.8%      85.41   39690    2  at::native::unrolled_elementwise_kernel                    other 66%, attention:sliding 28%, attention:full 6%
+     1.5%      46.00   21294    2  at::native::reduce_kernel                                  other 58%, attention:sliding 35%, attention:full 7%
+     0.5%      15.34    1638    3  at::native::(anonymous namespace)::CatArrayBatchedCopy_vec attention:full 99%, other 1%
+     0.0%       1.33     378    2  at::native::index_elementwise_kernel                       other 100%
+     0.0%       0.72     636    1  DtoD                                                       attention:full 75%, other 25%
+     0.0%       0.51     567    1  (anonymous namespace)::elementwise_kernel_with_index       other 100%
+     0.0%       0.15     126    1  _bmm_outer_product_kernel                                  other 100%
+     0.0%       0.14      63    1  at::native::(anonymous namespace)::indexSelectSmallIndex   other 100%
+     0.0%       0.12      62    1  at::native::(anonymous namespace)::CatArrayBatchedCopy_ali other 100%
+     0.0%       0.06      63    1  Memset                                                     other 100%
+single kernels (full name in the .json, looked up by id):
+    share         ms   calls   mean us    max us  id     name                                                                   op / module
+    57.0%    1723.93   10647     161.9    2804.2  3384e0 std::enable_if<!(false), void>::type internal::gemvx::kernel<int, int, aten::mm / mlp 84%, other 10%
+                                                         input shapes of the op: [[1, 3840], [3840, 15360]]
+    13.9%     420.99    3024     139.2     603.4  b6b7f9 fmha_cutlassF_bf16_aligned_32x128_gmem_sm80(PyTorchMemEffAttention::At aten::_efficient_attention_forward / attention:full 72%, attention:sliding 28%
+                                                         input shapes of the op: [[1, 1, 16, 256], [1, 1024, 16, 256], [1, 1024, 16, 256], [1, 16, 1, 1024], [], [], [], [], [], [], [], [], []
+    11.9%     360.28   10080      35.7      50.4  c8170c std::enable_if<!(false), void>::type internal::gemvx::kernel<int, int, aten::mm / attention:sliding 100%
+                                                         input shapes of the op: [[1, 3840], [3840, 2048]]
+     3.0%      91.75   10584       8.7      18.3  7d76bd at::native::(anonymous namespace)::CatArrayBatchedCopy<at::native::(an aten::cat / attention:sliding 99%, attention:full 1%
+                                                         input shapes of the op: [[], []]
+     2.8%      85.13   39564       2.2       2.8  64bf90 at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel aten::copy_ / other 66%, attention:sliding 28%
+                                                         input shapes of the op: [[3840], [3840], []]
+     1.5%      45.62   21231       2.1       2.5  b057ab at::native::reduce_kernel<512, 1, at::native::ReduceOp<float, at::nati aten::mean / other 58%, attention:sliding 35%
+                                                         input shapes of the op: [[1, 1, 3840], [], [], []]
+     1.4%      42.25    5040       8.4       9.1  a13e62 at::native::elementwise_kernel<128, 4, at::native::gpu_kernel_impl_noc aten::copy_ / attention:sliding 100%
+                                                         input shapes of the op: [[1, 8, 2, 1024, 256], [1, 8, 2, 1024, 256], []]
+     1.3%      40.14   26775       1.5       1.6  0d022f at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_noc aten::mul / attention:sliding 48%, other 45%
+                                                         input shapes of the op: [[1, 1, 3840], [1, 1, 1]]
+     0.9%      27.67   14175       2.0       2.6  4a3a28 at::native::elementwise_kernel<128, 4, at::native::gpu_kernel_impl_noc aten::mul / attention:sliding 69%, other 22%
+                                                         input shapes of the op: [[1, 1, 16, 256], [1, 1, 1, 256]]
+     0.8%      24.23   21483       1.1       1.2  88d3d7 at::native::vectorized_elementwise_kernel<4, at::native::bfloat16_copy aten::copy_ / other 60%, attention:sliding 33%
+                                                         input shapes of the op: [[1, 1, 3840], [1, 1, 3840], []]
+     0.8%      24.01   21231       1.1       1.2  6a8eb5 at::native::vectorized_elementwise_kernel<4, at::native::(anonymous na aten::pow / other 60%, attention:sliding 34%
+                                                         input shapes of the op: [[1, 1, 3840], []]
+     0.8%      23.04   21231       1.1       1.3  721268 at::native::vectorized_elementwise_kernel<4, at::native::rsqrt_kernel_ aten::pow / other 57%, attention:sliding 36%
+                                                         input shapes of the op: [[1, 1, 1], []]
+     0.7%      21.28   21231       1.0       1.3  0eb78b at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctorOn aten::add / other 57%, attention:sliding 35%
+                                                         input shapes of the op: [[1, 1, 1], [], []]
+     0.5%      15.36   12663       1.2       1.3  d4cf34 at::native::vectorized_elementwise_kernel<4, at::native::BinaryFunctor aten::mul / other 96%, attention:full 4%
+                                                         input shapes of the op: [[1, 1, 3840], [3840]]
+     0.5%      14.33    1008      14.2      19.4  90b5d9 at::native::(anonymous namespace)::CatArrayBatchedCopy_vectorized<at:: aten::cat / attention:full 100%
+                                                         input shapes of the op: [[], []]
+written: /home/ubuntu/attention-kernels/results/NVIDIA_L40S/kernels_gemma-4-12b-it_bf16_sdpa_p8192.txt / .json
+  -> exit 0
+
+##### [345 s] google/gemma-4-12b-it: stage 2 (Nsight Compute), sdpa, cases 512,8192
+--- prompt 512 tokens, prefill (one forward pass)
+run: timeout after 900 s, 901 s, 78 launches profiled of 3347 expected (limit 400), mode start-stop
+  torch%   fam%     n    ncu ms |    SM%  DRAM%    L1%    L2% highest      | fp32pk%   occ%  theo% slots% | kernel / top stall reason
+    12.3   12.3     1      0.09 |   68.7   32.0   41.7   35.4 Compute (SM) |       -    8.3    0.0   10.9 | ampere_bf16_s16816gemm_bf16_128x128_ldg8_f2f_stages_64x3_tn
+                                | grid sizes 128; stall: waiting for the execution pipe to be available (41 % of warp cycles between instructions; launches with this reason = 100 % of profiled time)
+       -      -     5      0.07 |   29.6   67.3   26.4   31.2 DRAM         |       -   77.2  100.0   35.2 | void at::elementwise_kernel<128, 2, void at::gpu_kernel_impl_nocast<at::BinaryFunctor<floa
+                                | grid sizes 7680, 8192, 4096; stall: waiting for a scoreboard dependency on a L1TEX (local, global, surface, texture) operation (72 % of warp cycles between instructions; launches with this reason = 100 % of profiled time)
+       -      -     6      0.05 |    2.7   53.5   12.4   19.7 DRAM         |     0.0   46.3  100.0    2.4 | void at::vectorized_elementwise_kernel<4, at::bfloat16_copy_kernel_cuda(at::TensorIterator
+                                | grid sizes 128, 256, 1920; stall: waiting for a scoreboard dependency on a L1TEX (local, global, surface, texture) operation (65 % of warp cycles between instructions; launches with this reason = 100 % of profiled time)
+       -      -     7      0.04 |   10.8    6.8    9.7    4.0 Compute (SM) |     0.0   28.1  100.0   15.7 | void at::elementwise_kernel<128, 4, void at::gpu_kernel_impl_nocast<at::BinaryFunctor<bool
+                                | grid sizes 512; stall: waiting for a scoreboard dependency on a L1TEX (local, global, surface, texture) operation (45 % of warp cycles between instructions; launches with this reason = 100 % of profiled time)
+       -      -     3      0.04 |    3.3   64.4   24.2   27.0 DRAM         |       -   65.8  100.0    3.0 | void at::vectorized_elementwise_kernel<4, void at::<unnamed>::pow_tensor_scalar_kernel_imp
+                                | grid sizes 1920, 2048, 1024; stall: waiting for a scoreboard dependency on a L1TEX (local, global, surface, texture) operation (72 % of warp cycles between instructions; launches with this reason = 100 % of profiled time)
+       -      -     3      0.04 |   43.2   47.2   26.7   24.2 DRAM         |       -   72.9  100.0   49.9 | void at::elementwise_kernel<128, 4, void at::gpu_kernel_impl_nocast<at::BinaryFunctor<c10:
+                                | grid sizes 4096, 3840; stall: waiting for a scoreboard dependency on a L1TEX (local, global, surface, texture) operation (53 % of warp cycles between instructions; launches with this reason = 100 % of profiled time)
+       -      -     6      0.02 |    0.0    0.3   41.2    0.9 L1/TEX       |     0.0    8.3  100.0    3.1 | void at::elementwise_kernel<128, 2, void at::gpu_kernel_impl_nocast<at::direct_copy_kernel
+                                | grid sizes 2; stall: waiting for an immediate constant cache (IMC) miss (50 % of warp cycles between instructions; launches with this reason = 100 % of profiled time)
+       -      -     6      0.02 |    0.0    0.4   99.3    0.7 L1/TEX       |     0.0    8.3  100.0    8.0 | void at::vectorized_elementwise_kernel<2, at::CUDAFunctorOnSelf_add<long>, std::array<char
+                                | grid sizes 1; stall: waiting for an immediate constant cache (IMC) miss (42 % of warp cycles between instructions; launches with this reason = 100 % of profiled time)
+       -      -     3      0.02 |   12.7    0.6    8.3    4.2 Compute (SM) |     0.0   28.2  100.0   17.9 | void at::elementwise_kernel<128, 4, void at::gpu_kernel_impl_nocast<at::<unnamed>::Compare
+                                | grid sizes 512; stall: waiting for a scoreboard dependency on a L1TEX (local, global, surface, texture) operation (42 % of warp cycles between instructions; launches with this reason = 100 % of profiled time)
+       -      -     4      0.02 |    1.2   22.8    9.1   10.4 DRAM         |       -   10.1  100.0    1.9 | void at::vectorized_elementwise_kernel<4, at::AUnaryFunctor<float, float, float, binary_in
+                                | grid sizes 128, 256; stall: waiting for a scoreboard dependency on a L1TEX (local, global, surface, texture) operation (55 % of warp cycles between instructions; launches with this reason = 100 % of profiled time)
+       -      -     4      0.02 |    2.2    8.8   41.2    3.5 L1/TEX       |     0.0   10.8  100.0    7.4 | void at::vectorized_elementwise_kernel<4, at::BinaryFunctor<bool, bool, bool, at::BitwiseO
+                                | grid sizes 1, 256; stall: waiting for a scoreboard dependency on a L1TEX (local, global, surface, texture) operation (43 % of warp cycles between instructions; launches with this reason = 100 % of profiled time)
+       -      -     1      0.01 |    5.3   74.3   15.2   27.3 DRAM         |       -   70.7  100.0    5.8 | void at::vectorized_elementwise_kernel<4, at::CUDAFunctor_add<c10::BFloat16>, std::array<c
+                                | grid sizes 2048; stall: waiting for a scoreboard dependency on a L1TEX (local, global, surface, texture) operation (82 % of warp cycles between instructions; launches with this reason = 100 % of profiled time)
+       -      -     5      0.01 |    0.0    0.2  149.0    0.6 L1/TEX       |     0.0    8.3  100.0    3.8 | void at::vectorized_elementwise_kernel<4, at::FillFunctor<bool>, std::array<char *, 1>, 0>
+                                | grid sizes 1; stall: waiting for an immediate constant cache (IMC) miss (57 % of warp cycles between instructions; launches with this reason = 100 % of profiled time)
+       -      -     2      0.01 |   12.8    0.6    8.6    4.3 Compute (SM) |     0.0   28.2  100.0   17.2 | void at::elementwise_kernel<128, 4, void at::gpu_kernel_impl_nocast<at::BinaryFunctor<long
+                                | grid sizes 512; stall: waiting for a scoreboard dependency on a L1TEX (local, global, surface, texture) operation (47 % of warp cycles between instructions; launches with this reason = 100 % of profiled time)
+       -      -     2      0.01 |    4.8   17.7    6.4    8.6 DRAM         |     1.5   11.1  100.0    8.6 | void at::vectorized_elementwise_kernel<4, at::sin_kernel_cuda(at::TensorIteratorBase &)::[
+                                | grid sizes 128, 256; stall: waiting for a scoreboard dependency on a L1TEX (local, global, surface, texture) operation (34 % of warp cycles between instructions; launches with this reason = 52 % of profiled time)
+       -      -     2      0.01 |    4.9   17.9    6.3    8.8 DRAM         |     1.5   11.0  100.0    8.9 | void at::vectorized_elementwise_kernel<4, at::cos_kernel_cuda(at::TensorIteratorBase &)::[
+                                | grid sizes 128, 256; stall: waiting for a scoreboard dependency on a L1TEX (local, global, surface, texture) operation (34 % of warp cycles between instructions; launches with this reason = 53 % of profiled time)
+       -      -     2      0.01 |    9.4    7.1   10.1    4.2 L1/TEX       |     0.0   28.1  100.0   13.7 | void at::elementwise_kernel<128, 4, void at::gpu_kernel_impl_nocast<at::BinaryFunctor<bool
+                                | grid sizes 512; stall: waiting for a scoreboard dependency on a L1TEX (local, global, surface, texture) operation (47 % of warp cycles between instructions; launches with this reason = 100 % of profiled time)
+       -      -     3      0.01 |    0.1    0.9   45.7    0.9 L1/TEX       |     0.0    8.2  100.0    5.7 | void at::vectorized_elementwise_kernel<4, at::rsqrt_kernel_cuda(at::TensorIteratorBase &):
+                                | grid sizes 1, 8, 4; stall: waiting for an immediate constant cache (IMC) miss (41 % of warp cycles between instructions; launches with this reason = 100 % of profiled time)
+       -      -     3      0.01 |    0.0    0.4   97.0    0.7 L1/TEX       |     0.0    8.3  100.0    8.2 | void at::vectorized_elementwise_kernel<4, at::AUnaryFunctor<long, long, bool, at::<unnamed
+                                | grid sizes 1; stall: waiting for an immediate constant cache (IMC) miss (41 % of warp cycles between instructions; launches with this reason = 100 % of profiled time)
+       -      -     3      0.01 |    0.0    0.9   48.1    0.8 L1/TEX       |       -    8.2  100.0    3.8 | void at::vectorized_elementwise_kernel<4, at::CUDAFunctorOnSelf_add<float>, std::array<cha
+                                | grid sizes 1, 8, 4; stall: waiting for an immediate constant cache (IMC) miss (43 % of warp cycles between instructions; launches with this reason = 100 % of profiled time)
+       -      -     1      0.01 |   23.2   29.8   15.7   14.7 DRAM         |     0.0   61.4  100.0   33.0 | void at::elementwise_kernel<128, 4, void at::gpu_kernel_impl_nocast<at::neg_kernel_cuda(at
+                                | grid sizes 2048; stall: waiting for a scoreboard dependency on a L1TEX (local, global, surface, texture) operation (56 % of warp cycles between instructions; launches with this reason = 100 % of profiled time)
+       -      -     2      0.01 |    0.0    0.5   91.6    0.8 L1/TEX       |     0.0    8.3  100.0    7.7 | void at::vectorized_elementwise_kernel<4, void at::compare_scalar_kernel<long>(at::TensorI
+                                | grid sizes 1; stall: waiting for an immediate constant cache (IMC) miss (40 % of warp cycles between instructions; launches with this reason = 100 % of profiled time)
+       -      -     2      0.01 |    0.0    0.2  161.9    0.6 L1/TEX       |     0.0    8.3  100.0    4.8 | void at::vectorized_elementwise_kernel<2, at::FillFunctor<long>, std::array<char *, 1>, 0>
+                                | grid sizes 1; stall: waiting for an immediate constant cache (IMC) miss (62 % of warp cycles between instructions; launches with this reason = 100 % of profiled time)
+       -      -     1      0.00 |    0.0    0.5   33.6    0.9 L1/TEX       |     0.0    8.3  100.0    3.7 | void at::elementwise_kernel<128, 2, void at::gpu_kernel_impl_nocast<at::<unnamed>::where_k
+                                | grid sizes 2; stall: waiting for an immediate constant cache (IMC) miss (44 % of warp cycles between instructions; launches with this reason = 100 % of profiled time)
+       -      -     1      0.00 |    4.7   16.7    5.7    6.2 DRAM         |     0.0   13.1  100.0    6.8 | void at::vectorized_elementwise_kernel<4, at::BinaryFunctor<bool, bool, bool, at::BitwiseA
+                                | grid sizes 256; stall: waiting for a scoreboard dependency on a L1TEX (local, global, surface, texture) operation (48 % of warp cycles between instructions; launches with this reason = 100 % of profiled time)

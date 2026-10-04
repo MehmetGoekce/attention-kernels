@@ -1,0 +1,128 @@
+
+##### [0 s] setup: uv, venv, torch 2.14.1 (cu126), transformers 5.18.0
+Using CPython 3.10.12 interpreter at: /usr/bin/python3.10
+Creating virtual environment at: .venv-new
+Activate with: source .venv-new/bin/activate
+ + triton==3.8.0
+ + typing-extensions==4.16.0
+ + transformers==5.18.0
+ + typer==0.27.2
+2026-10-03T19:41:59Z
+name, memory.total [MiB], memory.used [MiB], driver_version
+NVIDIA L40S, 46068 MiB, 1 MiB, 565.57.01
+Version 2024.3.2.0 (build 34861637) (public-release)
+torch 2.14.1+cu126 cuda 12.6 transformers 5.18.0
+annotated-doc==0.0.5
+
+##### [15 s] smoke test with HuggingFaceTB/SmolLM2-135M (both stages)
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+/home/ubuntu/attention-kernels/.venv-new/lib/python3.10/site-packages/triton/backends/nvidia/driver.c:9:10: fatal error: Python.h: No such file or directory
+    9 | #include <Python.h>
+      |          ^~~~~~~~~~
+compilation terminated.
+NVIDIA L40S, torch 2.14.1+cu126, transformers 5.18.0, 44514 MB free of 45484 MB
+model HuggingFaceTB/SmolLM2-135M (LlamaForCausalLM), dtype fp32, attn sdpa, batch 1, greedy, hand-written KV-cache loop
+module ranges: 30 x attention, 30 x mlp
+=== prompt 512 tokens, 16 new tokens
+failed: Command '['/usr/bin/gcc', '/home/ubuntu/attention-kernels/.venv-new/lib/python3.10/site-packages/triton/backends/nvidia/driver.c', '-O3', '-shared', '-fPIC', '-Wno-psabi', '-o', '/tmp/tmplvgycu1e/cuda_utils.cpython-310-x86_64-linux-gnu.so', '-l:libcuda.so.1', '-L/home/ubuntu/attention-kernels/.venv-new/lib/python3.10/site-packages/triton/backends/nvidia/lib', '-L/lib/x86_64-linux-gnu', '-I/home/ub
+written: results/NVIDIA_L40S/smoke/kernels_SmolLM2-135M_fp32_sdpa_p512.txt / .json
+  -> exit 0
+written: results/NVIDIA_L40S/smoke/ncu_SmolLM2-135M_fp32_sdpa_summary.txt / .json (0 s)
+  -> exit 0
+
+##### [29 s] google/gemma-4-12b-it: download
+Fetching 7 files:   0%|          | 0/7 [00:00<?, ?it/s]Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Fetching 7 files:  86%|████████▌ | 6/7 [00:00<00:00,  6.73it/s]Fetching 7 files: 100%|██████████| 7/7 [01:35<00:00, 18.34s/it]Fetching 7 files: 100%|██████████| 7/7 [01:35<00:00, 13.66s/it]
+downloaded to /ephemeral/cache/huggingface/hub/models--google--gemma-4-12b-it/snapshots/707f0a3b8a3c7ad586ed01e27eafbad8a27dd0f7 in 96 s
+  -> exit 0
+
+##### [125 s] google/gemma-4-12b-it: stage 1 (torch.profiler), sdpa, cases 512,8192
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+/home/ubuntu/attention-kernels/.venv-new/lib/python3.10/site-packages/triton/backends/nvidia/driver.c:9:10: fatal error: Python.h: No such file or directory
+    9 | #include <Python.h>
+      |          ^~~~~~~~~~
+compilation terminated.
+NVIDIA L40S, torch 2.14.1+cu126, transformers 5.18.0, 21926 MB free of 45484 MB
+model google/gemma-4-12b-it (Gemma4UnifiedForConditionalGeneration), dtype bf16, attn sdpa, batch 1, greedy, hand-written KV-cache loop
+module ranges: 8 x attention:full, 40 x attention:sliding, 48 x mlp
+=== prompt 512 tokens, 64 new tokens
+failed: Command '['/usr/bin/gcc', '/home/ubuntu/attention-kernels/.venv-new/lib/python3.10/site-packages/triton/backends/nvidia/driver.c', '-O3', '-shared', '-fPIC', '-Wno-psabi', '-o', '/tmp/tmpuxlaco8_/cuda_utils.cpython-310-x86_64-linux-gnu.so', '-l:libcuda.so.1', '-L/home/ubuntu/attention-kernels/.venv-new/lib/python3.10/site-packages/triton/backends/nvidia/lib', '-L/lib/x86_64-linux-gnu', '-I/home/ub
+written: /home/ubuntu/attention-kernels/results/NVIDIA_L40S/kernels_gemma-4-12b-it_bf16_sdpa_p512.txt / .json
+/home/ubuntu/attention-kernels/.venv-new/lib/python3.10/site-packages/triton/backends/nvidia/driver.c:9:10: fatal error: Python.h: No such file or directory
+    9 | #include <Python.h>
+      |          ^~~~~~~~~~
+compilation terminated.
+NVIDIA L40S, torch 2.14.1+cu126, transformers 5.18.0, 21926 MB free of 45484 MB
+model google/gemma-4-12b-it (Gemma4UnifiedForConditionalGeneration), dtype bf16, attn sdpa, batch 1, greedy, hand-written KV-cache loop
+module ranges: 8 x attention:full, 40 x attention:sliding, 48 x mlp
+=== prompt 8192 tokens, 64 new tokens
+failed: Command '['/usr/bin/gcc', '/home/ubuntu/attention-kernels/.venv-new/lib/python3.10/site-packages/triton/backends/nvidia/driver.c', '-O3', '-shared', '-fPIC', '-Wno-psabi', '-o', '/tmp/tmpap71_dc0/cuda_utils.cpython-310-x86_64-linux-gnu.so', '-l:libcuda.so.1', '-L/home/ubuntu/attention-kernels/.venv-new/lib/python3.10/site-packages/triton/backends/nvidia/lib', '-L/lib/x86_64-linux-gnu', '-I/home/ub
+written: /home/ubuntu/attention-kernels/results/NVIDIA_L40S/kernels_gemma-4-12b-it_bf16_sdpa_p8192.txt / .json
+  -> exit 0
+
+##### [134 s] google/gemma-4-12b-it: stage 2 (Nsight Compute), sdpa, cases 512,8192
+written: /home/ubuntu/attention-kernels/results/NVIDIA_L40S/ncu_gemma-4-12b-it_bf16_sdpa_summary.txt / .json (0 s)
+  -> exit 0
+
+##### [137 s] google/gemma-4-12b-it: plain timing, sdpa, 512 prompt tokens
+NVIDIA L40S, torch 2.14.1+cu126, transformers 5.18.0, 45052 MB free of 45484 MB
+model google/gemma-4-12b-it, prompt 512 tokens, 64 new tokens, 3 runs (median, min-max), greedy, KV cache
+/home/ubuntu/attention-kernels/.venv-new/lib/python3.10/site-packages/triton/backends/nvidia/driver.c:9:10: fatal error: Python.h: No such file or directory
+    9 | #include <Python.h>
+      |          ^~~~~~~~~~
+compilation terminated.
+bf16 sdpa b1           |     failed | Command '['/usr/bin/gcc', '/home/ubuntu/attention-kernels/.venv-new/lib/python3.10/site-packages/triton/backends/nvidia/driver.c', '-O3', '-shared', '-fPIC', '-
+written: results/NVIDIA_L40S/p512/model_gemma-4-12b-it_run_bf16_sdpa.txt / .json
+  -> exit 0
+
+##### [147 s] google/gemma-4-12b-it: plain timing, sdpa, 8192 prompt tokens
+NVIDIA L40S, torch 2.14.1+cu126, transformers 5.18.0, 45052 MB free of 45484 MB
+model google/gemma-4-12b-it, prompt 8192 tokens, 64 new tokens, 3 runs (median, min-max), greedy, KV cache
+/home/ubuntu/attention-kernels/.venv-new/lib/python3.10/site-packages/triton/backends/nvidia/driver.c:9:10: fatal error: Python.h: No such file or directory
+    9 | #include <Python.h>
+      |          ^~~~~~~~~~
+compilation terminated.
+bf16 sdpa b1           |     failed | Command '['/usr/bin/gcc', '/home/ubuntu/attention-kernels/.venv-new/lib/python3.10/site-packages/triton/backends/nvidia/driver.c', '-O3', '-shared', '-fPIC', '-
+written: results/NVIDIA_L40S/p8192/model_gemma-4-12b-it_run_bf16_sdpa.txt / .json
+  -> exit 0
+
+##### [156 s] google/gemma-4-12b-it: stage 1 (torch.profiler), eager, cases 512,8192
+/home/ubuntu/attention-kernels/.venv-new/lib/python3.10/site-packages/triton/backends/nvidia/driver.c:9:10: fatal error: Python.h: No such file or directory
+    9 | #include <Python.h>
+      |          ^~~~~~~~~~
+compilation terminated.
+NVIDIA L40S, torch 2.14.1+cu126, transformers 5.18.0, 21926 MB free of 45484 MB
+model google/gemma-4-12b-it (Gemma4UnifiedForConditionalGeneration), dtype bf16, attn eager, batch 1, greedy, hand-written KV-cache loop
+module ranges: 8 x attention:full, 40 x attention:sliding, 48 x mlp
+=== prompt 512 tokens, 64 new tokens
+failed: Command '['/usr/bin/gcc', '/home/ubuntu/attention-kernels/.venv-new/lib/python3.10/site-packages/triton/backends/nvidia/driver.c', '-O3', '-shared', '-fPIC', '-Wno-psabi', '-o', '/tmp/tmp0_5it3ye/cuda_utils.cpython-310-x86_64-linux-gnu.so', '-l:libcuda.so.1', '-L/home/ubuntu/attention-kernels/.venv-new/lib/python3.10/site-packages/triton/backends/nvidia/lib', '-L/lib/x86_64-linux-gnu', '-I/home/ub
+written: /home/ubuntu/attention-kernels/results/NVIDIA_L40S/kernels_gemma-4-12b-it_bf16_eager_p512.txt / .json
+/home/ubuntu/attention-kernels/.venv-new/lib/python3.10/site-packages/triton/backends/nvidia/driver.c:9:10: fatal error: Python.h: No such file or directory
+    9 | #include <Python.h>
+      |          ^~~~~~~~~~
+compilation terminated.
+NVIDIA L40S, torch 2.14.1+cu126, transformers 5.18.0, 21926 MB free of 45484 MB
+model google/gemma-4-12b-it (Gemma4UnifiedForConditionalGeneration), dtype bf16, attn eager, batch 1, greedy, hand-written KV-cache loop
+module ranges: 8 x attention:full, 40 x attention:sliding, 48 x mlp
+=== prompt 8192 tokens, 64 new tokens
+failed: Command '['/usr/bin/gcc', '/home/ubuntu/attention-kernels/.venv-new/lib/python3.10/site-packages/triton/backends/nvidia/driver.c', '-O3', '-shared', '-fPIC', '-Wno-psabi', '-o', '/tmp/tmp3yeup_53/cuda_utils.cpython-310-x86_64-linux-gnu.so', '-l:libcuda.so.1', '-L/home/ubuntu/attention-kernels/.venv-new/lib/python3.10/site-packages/triton/backends/nvidia/lib', '-L/lib/x86_64-linux-gnu', '-I/home/ub
+written: /home/ubuntu/attention-kernels/results/NVIDIA_L40S/kernels_gemma-4-12b-it_bf16_eager_p8192.txt / .json
+  -> exit 0
+1 MiB
+
+##### [165 s] done; results in results/NVIDIA_L40S
+drwxrwxr-x 5 ubuntu ubuntu 4096 Oct  3 19:44 .
+drwxrwxr-x 3 ubuntu ubuntu 4096 Oct  3 19:41 ..
+-rw-rw-r-- 1 ubuntu ubuntu  881 Oct  3 19:44 kernels_gemma-4-12b-it_bf16_eager_p512.json
+-rw-rw-r-- 1 ubuntu ubuntu  732 Oct  3 19:44 kernels_gemma-4-12b-it_bf16_eager_p512.txt
+-rw-rw-r-- 1 ubuntu ubuntu  882 Oct  3 19:44 kernels_gemma-4-12b-it_bf16_eager_p8192.json
+-rw-rw-r-- 1 ubuntu ubuntu  733 Oct  3 19:44 kernels_gemma-4-12b-it_bf16_eager_p8192.txt
+-rw-rw-r-- 1 ubuntu ubuntu  880 Oct  3 19:43 kernels_gemma-4-12b-it_bf16_sdpa_p512.json
+-rw-rw-r-- 1 ubuntu ubuntu  731 Oct  3 19:43 kernels_gemma-4-12b-it_bf16_sdpa_p512.txt
+-rw-rw-r-- 1 ubuntu ubuntu  881 Oct  3 19:43 kernels_gemma-4-12b-it_bf16_sdpa_p8192.json
+-rw-rw-r-- 1 ubuntu ubuntu  732 Oct  3 19:43 kernels_gemma-4-12b-it_bf16_sdpa_p8192.txt
+drwxrwxr-x 2 ubuntu ubuntu 4096 Oct  3 19:44 p512
+drwxrwxr-x 2 ubuntu ubuntu 4096 Oct  3 19:44 p8192
+drwxrwxr-x 2 ubuntu ubuntu 4096 Oct  3 19:42 smoke
+-rw-rw-r-- 1 ubuntu ubuntu 1346 Oct  3 19:42 system_mem353.txt
+-rw-rw-r-- 1 ubuntu ubuntu 3409 Oct  3 19:44 results_mem353_NVIDIA_L40S.tgz

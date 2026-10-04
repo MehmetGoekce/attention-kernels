@@ -1,0 +1,291 @@
+
+##### [0 s] setup
+NEEDRESTART-SVC: polkit.service
+Using CPython 3.10.12 interpreter at: /usr/bin/python3.10
+Creating virtual environment at: .venv-new
+Activate with: source .venv-new/bin/activate
+ + typing-extensions==4.16.0
+ + typer==0.27.2
+
+##### [15 s] download
+Fetching 7 files:   0%|          | 0/7 [00:00<?, ?it/s]Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Fetching 7 files:  86%|████████▌ | 6/7 [00:00<00:00, 13.82it/s]Fetching 7 files:  86%|████████▌ | 6/7 [00:20<00:00, 13.82it/s]Fetching 7 files: 100%|██████████| 7/7 [01:48<00:00, 20.85s/it]Fetching 7 files: 100%|██████████| 7/7 [01:48<00:00, 15.51s/it]
+downloaded in 109 s
+  -> exit 0
+
+##### [128 s] 1. the article's code example, unchanged
+741984dff4cbfb1df2c4e1b4e5b78f92  article_example.py
+  -> exit 0
+ 39.9 %  attention:sliding
+ 29.7 %  mlp
+ 17.2 %  other
+ 13.2 %  attention:full
+ 33.7 %     754.6 ms  fmha_cutlassF_bf16_aligned_32x128_gmem_sm80(PyTorchMemEffAttention::AttentionKernel<cutlas
+ 33.4 %     748.7 ms  void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_256x128_32x3_tn_align8
+  8.8 %     197.2 ms  void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native:
+  4.9 %     108.7 ms  void at::native::vectorized_elementwise_kernel<4, at::native::(anonymous namespace)::pow_t
+  3.5 %      78.6 ms  void at::native::vectorized_elementwise_kernel<4, at::native::bfloat16_copy_kernel_cuda(at
+  3.1 %      70.1 ms  void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda(at::Tenso
+  2.3 %      52.1 ms  void at::native::reduce_kernel<512, 1, at::native::ReduceOp<float, at::native::MeanOps<flo
+  2.3 %      52.0 ms  void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFunctor<c10::BFloat16,
+
+##### [146 s] 2a. plain timing, batch 1, 512 prompt tokens
+NVIDIA L40S, torch 2.14.1+cu126, transformers 5.18.0, 45052 MB free of 45484 MB
+model google/gemma-4-12b-it, prompt 512 tokens, 64 new tokens, 3 runs (median, min-max), greedy, KV cache
+bf16 sdpa b1           |     22.6 tok/s (22.6-22.6) |    -   | prefill     87.3 ms | peak   23129 MB | run    237 MB | load   6.4 s
+written: results/NVIDIA_L40S/session3/model_gemma-4-12b-it_run_bf16_sdpa.txt / .json
+  -> exit 0
+
+##### [168 s] 2a. plain timing, batch 4, 512 prompt tokens
+NVIDIA L40S, torch 2.14.1+cu126, transformers 5.18.0, 45052 MB free of 45484 MB
+model google/gemma-4-12b-it, prompt 512 tokens, 64 new tokens, 3 runs (median, min-max), greedy, KV cache
+bf16 sdpa b4           |     79.3 tok/s (79.3-79.3) |    -   | prefill    298.8 ms | peak   23812 MB | run    920 MB | load   5.5 s
+written: results/NVIDIA_L40S/session3/model_gemma-4-12b-it_run_bf16_sdpa_b4.txt / .json
+  -> exit 0
+
+##### [191 s] 2a. plain timing, batch 16, 512 prompt tokens
+NVIDIA L40S, torch 2.14.1+cu126, transformers 5.18.0, 45052 MB free of 45484 MB
+model google/gemma-4-12b-it, prompt 512 tokens, 64 new tokens, 3 runs (median, min-max), greedy, KV cache
+bf16 sdpa b16          |    220.0 tok/s (220.0-220.0) |    -   | prefill   1569.0 ms | peak   26550 MB | run   3658 MB | load   5.5 s
+written: results/NVIDIA_L40S/session3/model_gemma-4-12b-it_run_bf16_sdpa_b16.txt / .json
+  -> exit 0
+
+##### [226 s] 2b. kernel ranking (stage 1), batch 4
+NVIDIA L40S, torch 2.14.1+cu126, transformers 5.18.0, 21926 MB free of 45484 MB
+model google/gemma-4-12b-it (Gemma4UnifiedForConditionalGeneration), dtype bf16, attn sdpa, batch 4, greedy, hand-written KV-cache loop
+module ranges: 8 x attention:full, 40 x attention:sliding, 48 x mlp
+=== prompt 512 tokens, 64 new tokens
+--- prefill (512 tokens in one forward pass)
+wall time without profiler      303.3 ms | GPU kernel time under the profiler      298.1 ms (98.3 % of the wall time; approximate, two different runs)
+share of kernel time by launching module: mlp 58.6 %, attention:sliding 23.2 %, other 10.6 %, attention:full 7.6 %
+kernel families (same function, any template arguments):
+    share         ms   calls  var  family                                                     launched from
+    65.5%     195.12     241    3  cutlass::Kernel2                                           mlp 81%, attention:sliding 13%, attention:full 5%
+    12.4%      36.93    1864   21  at::native::vectorized_elementwise_kernel                  mlp 47%, other 33%, attention:sliding 13%
+     7.2%      21.39    1120   11  at::native::elementwise_kernel                             other 42%, attention:sliding 40%, attention:full 18%
+     5.1%      15.34      48    1  fmha_cutlassF_bf16_aligned_32x128_gmem_sm80                attention:sliding 74%, attention:full 26%
+     3.8%      11.48      80    1  ampere_bf16_s16816gemm_bf16_256x128_ldg8_f2f_stages_32x3_t attention:sliding 100%
+     2.9%       8.66     630    2  at::native::unrolled_elementwise_kernel                    other 61%, attention:sliding 29%, attention:full 10%
+     1.7%       5.04     194    2  at::native::(anonymous namespace)::CatArrayBatchedCopy     attention:sliding 84%, attention:full 15%, other 0%
+     1.2%       3.52     338    2  at::native::reduce_kernel                                  other 60%, attention:sliding 33%, attention:full 7%
+     0.2%       0.54       8    1  ampere_bf16_s16816gemm_bf16_128x128_ldg8_f2f_stages_64x3_t attention:full 100%
+     0.0%       0.02       6    2  at::native::index_elementwise_kernel                       other 100%
+     0.0%       0.02      40    1  HtoD                                                       attention:sliding 100%
+     0.0%       0.01       9    1  Memset                                                     attention:full 95%, other 5%
+     0.0%       0.01       9    1  (anonymous namespace)::elementwise_kernel_with_index       other 100%
+     0.0%       0.01       1    1  at::native::vectorized_gather_kernel                       other 100%
+     0.0%       0.00       2    1  _bmm_outer_product_kernel                                  other 100%
+single kernels (full name in the .json, looked up by id):
+    share         ms   calls   mean us    max us  id     name                                                                   op / module
+    44.3%     132.18     184     718.4    1090.8  cb6141 cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_256x128 aten::mm / mlp 77%, attention:sliding 19%
+                                                         input shapes of the op: [[2048, 3840], [3840, 15360]]
+    20.1%      60.04      56    1072.2    1177.5  fe526a cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_128x256 aten::mm / mlp 92%, attention:full 8%
+                                                         input shapes of the op: [[2048, 15360], [15360, 3840]]
+     5.1%      15.34      48     319.6     519.4  b6b7f9 fmha_cutlassF_bf16_aligned_32x128_gmem_sm80(PyTorchMemEffAttention::At aten::_efficient_attention_forward / attention:sliding 74%, attention:full 26%
+                                                         input shapes of the op: [[4, 512, 16, 256], [4, 512, 16, 256], [4, 512, 16, 256], [4, 16, 512, 512], [], [], [], [], [], [], [], [], [
+     4.7%      13.96     626      22.3     172.1  0d022f at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_noc aten::mul / other 58%, attention:sliding 23%
+                                                         input shapes of the op: [[4, 512, 3840], [3840]]
+     3.8%      11.48      80     143.4     170.0  0f8b9a ampere_bf16_s16816gemm_bf16_256x128_ldg8_f2f_stages_32x3_tn            aten::mm / attention:sliding 100%
+                                                         input shapes of the op: [[2048, 3840], [3840, 2048]]
+     3.7%      11.15      48     232.4     236.6  56d3af at::native::vectorized_elementwise_kernel<4, at::native::BinaryFunctor aten::mul / mlp 100%
+                                                         input shapes of the op: [[4, 512, 15360], [4, 512, 15360]]
+     3.0%       8.99     337      26.7     136.2  6a8eb5 at::native::vectorized_elementwise_kernel<4, at::native::(anonymous na aten::pow / other 61%, attention:sliding 27%
+                                                         input shapes of the op: [[4, 512, 3840], []]
+     2.9%       8.65     628      13.8      93.3  64bf90 at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel aten::copy_ / other 61%, attention:sliding 29%
+                                                         input shapes of the op: [[4, 512, 3840], [4, 512, 3840], []]
+     2.1%       6.21      48     129.4     132.3  e1075f at::native::vectorized_elementwise_kernel<4, at::native::GeluCUDAKerne aten::gelu / mlp 100%
+                                                         input shapes of the op: [[4, 512, 15360], []]
+     1.7%       5.10     192      26.6      77.8  b633dc at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_a aten::add / other 74%, attention:sliding 14%
+                                                         input shapes of the op: [[4, 512, 3840], [4, 512, 3840], []]
+     1.7%       5.03     192      26.2      75.9  7d76bd at::native::(anonymous namespace)::CatArrayBatchedCopy<at::native::(an aten::cat / attention:sliding 85%, attention:full 15%
+                                                         input shapes of the op: [[], []]
+     1.6%       4.70     241      19.5      62.3  4a3a28 at::native::elementwise_kernel<128, 4, at::native::gpu_kernel_impl_noc aten::mul / attention:sliding 63%, attention:full 21%
+                                                         input shapes of the op: [[4, 512, 16, 256], [1, 512, 1, 256]]
+     1.4%       4.23     341      12.4      97.1  88d3d7 at::native::vectorized_elementwise_kernel<4, at::native::bfloat16_copy aten::copy_ / other 57%, attention:sliding 24%
+                                                         input shapes of the op: [[4, 512, 3840], [4, 512, 3840], []]
+     1.2%       3.51     337      10.4      27.0  b057ab at::native::reduce_kernel<512, 1, at::native::ReduceOp<float, at::nati aten::mean / other 60%, attention:sliding 33%
+                                                         input shapes of the op: [[4, 512, 3840], [], [], []]
+     1.0%       2.90       1    2896.0    2896.0  6e7c9f cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_ aten::mm / other 100%
+                                                         input shapes of the op: [[4, 3840], [3840, 262144]]
+--- decode (63 steps, one token each)
+wall time without profiler     3177.8 ms | GPU kernel time under the profiler     3014.5 ms (94.9 % of the wall time; approximate, two different runs)
+share of kernel time by launching module: mlp 56.5 %, attention:sliding 25.4 %, other 12.9 %, attention:full 5.3 %
+kernel families (same function, any template arguments):
+    share         ms   calls  var  family                                                     launched from
+    77.6%    2338.04   20727    2  cutlass::Kernel2                                           mlp 72%, attention:sliding 16%, other 8%
+     6.6%     199.69   73122   11  at::native::elementwise_kernel                             attention:sliding 70%, other 23%, attention:full 6%
+     4.5%     134.79  120373   21  at::native::vectorized_elementwise_kernel                  other 48%, attention:sliding 37%, mlp 8%
+     3.3%      99.60    3024    1  fmha_cutlassF_bf16_aligned_32x128_gmem_sm80                attention:sliding 76%, attention:full 24%
+     2.9%      87.62   39690    2  at::native::unrolled_elementwise_kernel                    other 67%, attention:sliding 27%, attention:full 6%
+     2.5%      74.16    6174    2  at::native::(anonymous namespace)::CatArrayBatchedCopy_vec attention:sliding 93%, attention:full 7%, other 0%
+     2.0%      60.36   21294    2  at::native::reduce_kernel                                  other 65%, attention:sliding 29%, attention:full 6%
+     0.6%      17.05    6048    1  at::native::(anonymous namespace)::CatArrayBatchedCopy     attention:sliding 84%, attention:full 16%
+     0.0%       1.34     378    2  at::native::index_elementwise_kernel                       other 100%
+     0.0%       0.75     504    1  cublasLt::splitKreduce_kernel                              attention:full 100%
+     0.0%       0.51     567    1  (anonymous namespace)::elementwise_kernel_with_index       other 100%
+     0.0%       0.16      63    1  at::native::(anonymous namespace)::indexSelectSmallIndex   other 100%
+     0.0%       0.15     126    1  _bmm_outer_product_kernel                                  other 100%
+     0.0%       0.12      63    1  at::native::(anonymous namespace)::CatArrayBatchedCopy_ali other 100%
+     0.0%       0.06      63    1  DtoD                                                       other 100%
+single kernels (full name in the .json, looked up by id):
+    share         ms   calls   mean us    max us  id     name                                                                   op / module
+    71.7%    2162.62   20664     104.7     227.2  befc94 cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_ aten::mm / mlp 78%, attention:sliding 17%
+                                                         input shapes of the op: [[4, 3840], [3840, 15360]]
+     5.8%     175.43      63    2784.5    2786.4  6e7c9f cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_ aten::mm / other 100%
+                                                         input shapes of the op: [[4, 3840], [3840, 262144]]
+     3.3%      99.60    3024      32.9      47.3  b6b7f9 fmha_cutlassF_bf16_aligned_32x128_gmem_sm80(PyTorchMemEffAttention::At aten::_efficient_attention_forward / attention:sliding 76%, attention:full 24%
+                                                         input shapes of the op: [[4, 1, 16, 256], [4, 575, 16, 256], [4, 575, 16, 256], [4, 16, 1, 575], [], [], [], [], [], [], [], [], [], [
+     2.9%      87.34   39564       2.2       2.8  64bf90 at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel aten::copy_ / other 66%, attention:sliding 27%
+                                                         input shapes of the op: [[3840], [3840], []]
+     2.8%      84.65    7728      11.0      17.2  a13e62 at::native::elementwise_kernel<128, 4, at::native::gpu_kernel_impl_noc aten::copy_ / attention:sliding 99%, attention:full 1%
+                                                         input shapes of the op: [[4, 8, 2, 575, 256], [4, 8, 2, 575, 256], []]
+     2.5%      73.96    6048      12.2      19.0  90b5d9 at::native::(anonymous namespace)::CatArrayBatchedCopy_vectorized<at:: aten::cat / attention:sliding 93%, attention:full 7%
+                                                         input shapes of the op: [[], []]
+     2.0%      60.62   39438       1.5       1.9  0d022f at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_noc aten::mul / other 62%, attention:sliding 32%
+                                                         input shapes of the op: [[4, 1, 3840], [4, 1, 1]]
+     2.0%      59.94   21231       2.8       3.7  b057ab at::native::reduce_kernel<512, 1, at::native::ReduceOp<float, at::nati aten::mean / other 65%, attention:sliding 29%
+                                                         input shapes of the op: [[4, 1, 3840], [], [], []]
+     1.0%      31.27   15183       2.1       2.8  4a3a28 at::native::elementwise_kernel<128, 4, at::native::gpu_kernel_impl_noc aten::mul / attention:sliding 66%, other 20%
+                                                         input shapes of the op: [[4, 1, 16, 256], [1, 1, 1, 256]]
+     0.8%      24.18   21231       1.1       1.5  6a8eb5 at::native::vectorized_elementwise_kernel<4, at::native::(anonymous na aten::pow / other 59%, attention:sliding 34%
+                                                         input shapes of the op: [[4, 1, 3840], []]
+     0.8%      23.56   21483       1.1       1.2  88d3d7 at::native::vectorized_elementwise_kernel<4, at::native::bfloat16_copy aten::copy_ / other 58%, attention:sliding 35%
+                                                         input shapes of the op: [[4, 1, 3840], [4, 1, 3840], []]
+     0.8%      23.26   21231       1.1       1.3  721268 at::native::vectorized_elementwise_kernel<4, at::native::rsqrt_kernel_ aten::pow / other 58%, attention:sliding 35%
+                                                         input shapes of the op: [[4, 1, 1], []]
+     0.7%      21.58   21231       1.0       1.3  0eb78b at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctorOn aten::add / other 58%, attention:sliding 35%
+                                                         input shapes of the op: [[4, 1, 1], [], []]
+     0.6%      17.05    6048       2.8       3.2  7d76bd at::native::(anonymous namespace)::CatArrayBatchedCopy<at::native::(an aten::cat / attention:sliding 84%, attention:full 16%
+                                                         input shapes of the op: [[], []]
+     0.5%      14.84   12096       1.2       1.6  b633dc at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_a aten::add / other 54%, attention:sliding 38%
+                                                         input shapes of the op: [[4, 1, 3840], [4, 1, 3840], []]
+written: results/NVIDIA_L40S/session3/kernels_gemma-4-12b-it_bf16_sdpa_b4_p512.txt / .json
+  -> exit 0
+
+##### [362 s] 2b. kernel ranking (stage 1), batch 16
+NVIDIA L40S, torch 2.14.1+cu126, transformers 5.18.0, 21926 MB free of 45484 MB
+model google/gemma-4-12b-it (Gemma4UnifiedForConditionalGeneration), dtype bf16, attn sdpa, batch 16, greedy, hand-written KV-cache loop
+module ranges: 8 x attention:full, 40 x attention:sliding, 48 x mlp
+=== prompt 512 tokens, 64 new tokens
+--- prefill (512 tokens in one forward pass)
+wall time without profiler     1572.5 ms | GPU kernel time under the profiler     1572.1 ms (100.0 % of the wall time; approximate, two different runs)
+share of kernel time by launching module: mlp 44.6 %, attention:sliding 24.4 %, other 24.4 %, attention:full 6.6 %
+kernel families (same function, any template arguments):
+    share         ms   calls  var  family                                                     launched from
+    50.9%     799.57     321    2  cutlass::Kernel2                                           mlp 77%, attention:sliding 18%, attention:full 5%
+    20.3%     319.88    1864   21  at::native::vectorized_elementwise_kernel                  other 49%, mlp 26%, attention:sliding 19%
+    15.7%     246.98    1120   11  at::native::elementwise_kernel                             other 57%, attention:sliding 34%, attention:full 9%
+     4.4%      69.89     630    2  at::native::unrolled_elementwise_kernel                    other 65%, attention:sliding 28%, attention:full 7%
+     3.6%      55.97      48    1  fmha_cutlassF_bf16_aligned_32x128_gmem_sm80                attention:sliding 75%, attention:full 25%
+     3.3%      52.14     338    2  at::native::reduce_kernel                                  other 70%, attention:sliding 23%, attention:full 7%
+     1.7%      26.06     194    2  at::native::(anonymous namespace)::CatArrayBatchedCopy     attention:sliding 81%, attention:full 19%, other 0%
+     0.1%       1.52       8    1  ampere_bf16_s16816gemm_bf16_256x128_ldg8_f2f_stages_32x3_t attention:full 100%
+     0.0%       0.03       1    1  at::native::vectorized_gather_kernel                       other 100%
+     0.0%       0.02       6    2  at::native::index_elementwise_kernel                       other 100%
+     0.0%       0.02      40    1  HtoD                                                       attention:sliding 100%
+     0.0%       0.01       9    1  (anonymous namespace)::elementwise_kernel_with_index       other 100%
+     0.0%       0.00       2    1  _bmm_outer_product_kernel                                  other 100%
+     0.0%       0.00       1    1  DtoD                                                       other 100%
+     0.0%       0.00       1    1  Memset                                                     other 100%
+single kernels (full name in the .json, looked up by id):
+    share         ms   calls   mean us    max us  id     name                                                                   op / module
+    50.7%     796.65     320    2489.5    4389.7  cb6141 cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_256x128 aten::mm / mlp 77%, attention:sliding 18%
+                                                         input shapes of the op: [[8192, 3840], [3840, 15360]]
+    12.5%     197.02     626     314.7     835.0  0d022f at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_noc aten::mul / other 69%, attention:sliding 25%
+                                                         input shapes of the op: [[16, 512, 3840], [3840]]
+     6.9%     108.77     337     322.8     842.3  6a8eb5 at::native::vectorized_elementwise_kernel<4, at::native::(anonymous na aten::pow / other 69%, attention:sliding 25%
+                                                         input shapes of the op: [[16, 512, 3840], []]
+     5.0%      78.59     341     230.5     620.7  88d3d7 at::native::vectorized_elementwise_kernel<4, at::native::bfloat16_copy aten::copy_ / other 69%, attention:sliding 24%
+                                                         input shapes of the op: [[16, 512, 3840], [16, 512, 3840], []]
+     4.4%      69.88     628     111.3     570.1  64bf90 at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel aten::copy_ / other 65%, attention:sliding 28%
+                                                         input shapes of the op: [[16, 512, 3840], [16, 512, 3840], []]
+     3.6%      55.97      48    1166.0    1787.1  b6b7f9 fmha_cutlassF_bf16_aligned_32x128_gmem_sm80(PyTorchMemEffAttention::At aten::_efficient_attention_forward / attention:sliding 75%, attention:full 25%
+                                                         input shapes of the op: [[16, 512, 16, 256], [16, 512, 16, 256], [16, 512, 16, 256], [16, 16, 512, 512], [], [], [], [], [], [], [], [
+     3.3%      52.12     337     154.7     471.6  b057ab at::native::reduce_kernel<512, 1, at::native::ReduceOp<float, at::nati aten::mean / other 70%, attention:sliding 23%
+                                                         input shapes of the op: [[16, 512, 3840], [], [], []]
+     3.3%      51.66      48    1076.3    1089.8  56d3af at::native::vectorized_elementwise_kernel<4, at::native::BinaryFunctor aten::mul / mlp 100%
+                                                         input shapes of the op: [[16, 512, 15360], [16, 512, 15360]]
+     3.0%      46.39     192     241.6     615.9  b633dc at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_a aten::add / other 58%, attention:sliding 32%
+                                                         input shapes of the op: [[16, 512, 3840], [16, 512, 3840], []]
+     2.1%      32.97      48     687.0     695.7  e1075f at::native::vectorized_elementwise_kernel<4, at::native::GeluCUDAKerne aten::gelu / mlp 100%
+                                                         input shapes of the op: [[16, 512, 15360], []]
+     2.0%      30.85     241     128.0     424.2  4a3a28 at::native::elementwise_kernel<128, 4, at::native::gpu_kernel_impl_noc aten::mul / attention:sliding 60%, attention:full 21%
+                                                         input shapes of the op: [[16, 512, 16, 256], [1, 512, 1, 256]]
+     1.7%      26.05     192     135.7     546.5  7d76bd at::native::(anonymous namespace)::CatArrayBatchedCopy<at::native::(an aten::cat / attention:sliding 81%, attention:full 19%
+                                                         input shapes of the op: [[], []]
+     0.8%      12.22      80     152.8     155.8  a13e62 at::native::elementwise_kernel<128, 4, at::native::gpu_kernel_impl_noc aten::copy_ / attention:sliding 100%
+                                                         input shapes of the op: [[16, 8, 2, 512, 256], [16, 8, 2, 512, 256], []]
+     0.4%       5.78      96      60.2     203.3  4fb2e2 at::native::elementwise_kernel<128, 4, at::native::gpu_kernel_impl_noc aten::neg / attention:sliding 71%, attention:full 29%
+                                                         input shapes of the op: [[16, 512, 16, 128]]
+     0.2%       2.92       1    2917.2    2917.2  6e7c9f cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_ aten::mm / other 100%
+                                                         input shapes of the op: [[16, 3840], [3840, 262144]]
+--- decode (63 steps, one token each)
+wall time without profiler     4578.0 ms | GPU kernel time under the profiler     4429.6 ms (96.8 % of the wall time; approximate, two different runs)
+share of kernel time by launching module: attention:sliding 50.1 %, mlp 36.3 %, other 9.7 %, attention:full 3.9 %
+kernel families (same function, any template arguments):
+    share         ms   calls  var  family                                                     launched from
+    51.5%    2279.19   20727    2  cutlass::Kernel2                                           mlp 70%, attention:sliding 18%, other 8%
+    20.6%     911.96   73122   11  at::native::elementwise_kernel                             attention:sliding 93%, other 5%, attention:full 1%
+    12.7%     562.87    3024    1  fmha_cutlassF_bf16_aligned_32x128_gmem_sm80                attention:sliding 96%, attention:full 4%
+     7.4%     326.49    6174    2  at::native::(anonymous namespace)::CatArrayBatchedCopy_vec attention:sliding 96%, attention:full 4%, other 0%
+     3.2%     142.76  120373   21  at::native::vectorized_elementwise_kernel                  other 46%, attention:sliding 37%, mlp 10%
+     2.2%      97.59   21294    2  at::native::reduce_kernel                                  other 78%, attention:sliding 18%, attention:full 4%
+     2.0%      87.93   39690    2  at::native::unrolled_elementwise_kernel                    other 67%, attention:sliding 27%, attention:full 6%
+     0.4%      17.43    6048    1  at::native::(anonymous namespace)::CatArrayBatchedCopy     attention:sliding 83%, attention:full 17%
+     0.0%       1.35     378    2  at::native::index_elementwise_kernel                       other 100%
+     0.0%       0.79     504    1  cublasLt::splitKreduce_kernel                              attention:full 100%
+     0.0%       0.51     567    1  (anonymous namespace)::elementwise_kernel_with_index       other 100%
+     0.0%       0.31      63    1  at::native::(anonymous namespace)::indexSelectSmallIndex   other 100%
+     0.0%       0.15     126    1  _bmm_outer_product_kernel                                  other 100%
+     0.0%       0.13      63    1  at::native::(anonymous namespace)::CatArrayBatchedCopy_ali other 100%
+     0.0%       0.06      63    1  Memset                                                     other 100%
+single kernels (full name in the .json, looked up by id):
+    share         ms   calls   mean us    max us  id     name                                                                   op / module
+    47.4%    2100.82   20664     101.7     199.8  befc94 cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_ aten::mm / mlp 76%, attention:sliding 19%
+                                                         input shapes of the op: [[16, 3840], [3840, 15360]]
+    17.8%     790.24    7728     102.3     178.9  a13e62 at::native::elementwise_kernel<128, 4, at::native::gpu_kernel_impl_noc aten::copy_ / attention:sliding 100%, attention:full 0%
+                                                         input shapes of the op: [[16, 8, 2, 574, 256], [16, 8, 2, 574, 256], []]
+    12.7%     562.87    3024     186.1     244.1  b6b7f9 fmha_cutlassF_bf16_aligned_32x128_gmem_sm80(PyTorchMemEffAttention::At aten::_efficient_attention_forward / attention:sliding 96%, attention:full 4%
+                                                         input shapes of the op: [[16, 1, 16, 256], [16, 574, 16, 256], [16, 574, 16, 256], [16, 16, 1, 574], [], [], [], [], [], [], [], [], [
+     7.4%     326.29    6048      53.9      84.6  90b5d9 at::native::(anonymous namespace)::CatArrayBatchedCopy_vectorized<at:: aten::cat / attention:sliding 96%, attention:full 4%
+                                                         input shapes of the op: [[], []]
+     4.0%     178.37      63    2831.3    2833.9  6e7c9f cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_ aten::mm / other 100%
+                                                         input shapes of the op: [[16, 3840], [3840, 262144]]
+     2.2%      96.88   21231       4.6       6.8  b057ab at::native::reduce_kernel<512, 1, at::native::ReduceOp<float, at::nati aten::mean / other 78%, attention:sliding 18%
+                                                         input shapes of the op: [[16, 1, 3840], [], [], []]
+     2.0%      87.64   39564       2.2       2.8  64bf90 at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel aten::copy_ / other 67%, attention:sliding 27%
+                                                         input shapes of the op: [[3840], [3840], []]
+     1.5%      64.75   39438       1.6       2.0  0d022f at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_noc aten::mul / other 62%, attention:sliding 32%
+                                                         input shapes of the op: [[16, 1, 3840], [16, 1, 1]]
+     0.7%      33.00   15183       2.2       3.0  4a3a28 at::native::elementwise_kernel<128, 4, at::native::gpu_kernel_impl_noc aten::mul / attention:sliding 66%, other 20%
+                                                         input shapes of the op: [[16, 1, 16, 256], [1, 1, 1, 256]]
+     0.6%      24.75   21231       1.2       1.5  6a8eb5 at::native::vectorized_elementwise_kernel<4, at::native::(anonymous na aten::pow / other 59%, attention:sliding 34%
+                                                         input shapes of the op: [[16, 1, 3840], []]
+     0.5%      23.93   21483       1.1       1.2  88d3d7 at::native::vectorized_elementwise_kernel<4, at::native::bfloat16_copy aten::copy_ / other 58%, attention:sliding 35%
+                                                         input shapes of the op: [[16, 1, 3840], [16, 1, 3840], []]
+     0.5%      22.79   21231       1.1       1.1  721268 at::native::vectorized_elementwise_kernel<4, at::native::rsqrt_kernel_ aten::pow / other 57%, attention:sliding 36%
+                                                         input shapes of the op: [[16, 1, 1], []]
+     0.5%      21.13   21231       1.0       1.1  0eb78b at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctorOn aten::add / other 57%, attention:sliding 36%
+                                                         input shapes of the op: [[16, 1, 1], [], []]
+     0.4%      17.43    6048       2.9       3.2  7d76bd at::native::(anonymous namespace)::CatArrayBatchedCopy<at::native::(an aten::cat / attention:sliding 83%, attention:full 17%
+                                                         input shapes of the op: [[], []]
+     0.4%      15.53   12096       1.3       1.7  b633dc at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_a aten::add / other 55%, attention:sliding 37%
+                                                         input shapes of the op: [[16, 1, 3840], [16, 1, 3840], []]
+written: results/NVIDIA_L40S/session3/kernels_gemma-4-12b-it_bf16_sdpa_b16_p512.txt / .json
+  -> exit 0
+
+##### [509 s] 2c. Nsight Compute, decode at batch 16, heavy kernels (28 launches)
+--- prompt 512 tokens, decode (2 decode steps)
+run: ok, 413 s, 28 launches profiled of 1626 expected (limit 28), mode start-stop
+  torch%   fam%     n    ncu ms |    SM%  DRAM%    L1%    L2% highest      | fp32pk%   occ%  theo% slots% | kernel / top stall reason
+    47.4   51.5    13      1.31 |   19.3   81.6   22.9   28.0 DRAM         |       -    6.5   10.4    8.1 | void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x2_tn_align8
+                                | grid sizes 128, 960, 240; stall: waiting for a scoreboard dependency on a L1TEX (local, global, surface, texture) operation (52 % of warp cycles between instructions; launches with this reason = 100 % of profiled time)
+    12.7   12.7     2      0.44 |   15.9   82.7   18.1   28.6 DRAM         |       -    8.3    8.3   14.5 | fmha_cutlassF_bf16_aligned_32x128_gmem_sm80(PyTorchMemEffAttention::AttentionKernel<cutlas
+                                | grid sizes 256; stall: (no stall rule fired)
+     2.2    2.2    13      0.18 |    0.3    2.6   34.3    1.5 L1/TEX       |       -   33.2  100.0   12.3 | void at::reduce_kernel<512, 1, at::ReduceOp<float, at::MeanOps<float, float, float, float>
+                                | grid sizes 1, 8, 16; stall: waiting for a scoreboard dependency on a L1TEX (local, global, surface, texture) operation (69 % of warp cycles between instructions; launches with this reason = 76 % of profiled time)
+written: results/NVIDIA_L40S/session3/ncu_gemma-4-12b-it_bf16_sdpa_b16_summary*.txt / .json (414 s)
+  -> exit 0
+
+##### [925 s] all done
+-rw-r--r-- 1 ubuntu ubuntu 1821560 Oct  4 10:10 session3.tgz

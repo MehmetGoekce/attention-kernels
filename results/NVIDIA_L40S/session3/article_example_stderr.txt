@@ -1,0 +1,3 @@
+Loading weights:   0%|          | 0/677 [00:00<?, ?it/s]Loading weights: 100%|██████████| 677/677 [00:00<00:00, 12542.21it/s]
+USDT:2026-10-04 09:57:07 26608:26608 SyncActivityProfilerHandler.cpp:39] profiler_start
+USDT:2026-10-04 09:57:09 26608:26608 SyncActivityProfilerHandler.cpp:46] profiler_stop

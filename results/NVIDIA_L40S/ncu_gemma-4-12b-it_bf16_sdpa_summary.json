@@ -1,0 +1,114 @@
+{
+ "model": "google/gemma-4-12b-it",
+ "dtype": "bf16",
+ "attn": "sdpa",
+ "runs": [
+  {
+   "prompt_tokens": 512,
+   "phase": "decode",
+   "regex": ".*(fmha_cutlassF_bf16_aligned_32x128_gmem_sm80|gemvx::kernel).*",
+   "families": [
+    "internal::gemvx::kernel",
+    "fmha_cutlassF_bf16_aligned_32x128_gmem_sm80"
+   ],
+   "expected_launches": 754,
+   "launch_limit": 28,
+   "range_mode": "start-stop",
+   "status": "ok",
+   "seconds": 330.47117351900033,
+   "launches_profiled": 28,
+   "kernels": [
+    {
+     "name": "fmha_cutlassF_bf16_aligned_32x128_gmem_sm80(PyTorchMemEffAttention::AttentionKernel<cutlass::bfloat16_t, cutlass::Sm80, 1, 32, 128, 65536, 1, 1>::Params)",
+     "family": "fmha_cutlassF_bf16_aligned_32x128_gmem_sm80",
+     "launches": 4,
+     "ncu_ms": 0.29094,
+     "ncu_ms_min": 0.07264,
+     "ncu_ms_max": 0.0728,
+     "torch_pct": null,
+     "torch_id": null,
+     "family_torch_pct": 3.746510179587262,
+     "fp32_peak_pct": null,
+     "occ_pct": 8.33,
+     "occ_theo_pct": 8.33,
+     "issue_busy_pct": 21.639999312573043,
+     "no_eligible_pct": 78.34251529524988,
+     "warp_cycles_per_inst": 4.62,
+     "mem_pct": 134.45993469443872,
+     "top_stall": "(no stall rule fired)",
+     "top_stall_time_share_pct": 100.0,
+     "top_stall_pct_of_warp_cycles": null,
+     "grids": [
+      "16"
+     ],
+     "sm_pct": 2.9400000000000004,
+     "dram_pct": 15.589986938887744,
+     "l1_pct": 27.86250223413763,
+     "l2_pct": 5.445004468275246,
+     "highest_unit": "L1/TEX"
+    },
+    {
+     "name": "std::enable_if<!T7, void>::type internal::kernel<int, int, __nv_bfloat16, __nv_bfloat16, __nv_bfloat16, float, 0, 1, 1, 0, 7, 0, cublasGemvParamsEx<int, cublasGemvTensorStridedBatched<const __nv_bfloat16>, cublasGemvTensorStridedBatched<const __nv_bfloat16>, cublasGemvTensorStridedBatched<__nv_bfloat16>, float>>(T13)",
+     "family": "internal::kernel",
+     "launches": 9,
+     "ncu_ms": 1.6112,
+     "ncu_ms_min": 0.17437,
+     "ncu_ms_max": 0.18137999999999999,
+     "torch_pct": null,
+     "torch_id": null,
+     "family_torch_pct": null,
+     "fp32_peak_pct": 2.0,
+     "occ_pct": 24.252819327209536,
+     "occ_theo_pct": 25.0,
+     "issue_busy_pct": 16.97884936693148,
+     "no_eligible_pct": 82.99345487835154,
+     "warp_cycles_per_inst": 17.15251775074479,
+     "mem_pct": 768.1442527929493,
+     "top_stall": "waiting for a scoreboard dependency on a L1TEX (local, global, surface, texture) operation",
+     "top_stall_time_share_pct": 100.0,
+     "top_stall_pct_of_warp_cycles": 53.111111111111114,
+     "grids": [
+      "3840",
+      "960"
+     ],
+     "sm_pct": 30.518133813306846,
+     "dram_pct": 89.01461066285998,
+     "l1_pct": 31.85389455064548,
+     "l2_pct": 30.996941285998016,
+     "highest_unit": "DRAM"
+    },
+    {
+     "name": "std::enable_if<!T7, void>::type internal::kernel<int, int, __nv_bfloat16, __nv_bfloat16, __nv_bfloat16, float, 0, 1, 1, 0, 6, 0, cublasGemvParamsEx<int, cublasGemvTensorStridedBatched<const __nv_bfloat16>, cublasGemvTensorStridedBatched<const __nv_bfloat16>, cublasGemvTensorStridedBatched<__nv_bfloat16>, float>>(T13)",
+     "family": "internal::kernel",
+     "launches": 15,
+     "ncu_ms": 0.6037,
+     "ncu_ms_min": 0.02768,
+     "ncu_ms_max": 0.05414,
+     "torch_pct": null,
+     "torch_id": null,
+     "family_torch_pct": null,
+     "fp32_peak_pct": 1.5765777704157697,
+     "occ_pct": 19.500743249958585,
+     "occ_theo_pct": 25.000000000000004,
+     "issue_busy_pct": 14.585845287394399,
+     "no_eligible_pct": 85.21134172602285,
+     "warp_cycles_per_inst": 15.99465562365413,
+     "mem_pct": 686.1208428027165,
+     "top_stall": "waiting for a scoreboard dependency on a L1TEX (local, global, surface, texture) operation",
+     "top_stall_time_share_pct": 64.65131687924466,
+     "top_stall_pct_of_warp_cycles": 39.32727272727273,
+     "grids": [
+      "512",
+      "1024",
+      "960"
+     ],
+     "sm_pct": 25.207095577273478,
+     "dram_pct": 79.59673082656947,
+     "l1_pct": 28.978428689746558,
+     "l2_pct": 39.33123819778036,
+     "highest_unit": "DRAM"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,32 @@
+Nsight Compute, model google/gemma-4-12b-it, dtype bf16, attn sdpa
+
+Columns: torch% = share of GPU kernel time of this exact kernel in stage 1 (torch.profiler); fam% = share of its family;
+n = launches profiled by ncu; ncu ms = their summed duration under ncu (GPU clocks locked to base, so not comparable to stage 1);
+SM/DRAM/L1/L2 = throughput in % of the peak of that unit, weighted by launch duration; highest = the unit with the highest value;
+fp32pk% = share of the fp32 peak reported by the roofline rule (counts fp32 instructions; for bf16 tensor-core kernels read with care);
+occ = achieved, theo = theoretical occupancy; slots% = issue slots busy. These are counter values, not explanations.
+
+--- prompt 8192 tokens, prefill (one forward pass)
+run: ok, 713 s, 60 launches profiled of 60 expected (limit 60), mode start-stop
+  torch%   fam%     n    ncu ms |    SM%  DRAM%    L1%    L2% highest      | fp32pk%   occ%  theo% slots% | kernel / top stall reason
+     0.0   14.1     4      0.08 |    4.0   78.8   28.8   33.0 DRAM         |       -   72.3  100.0    3.1 | void vectorized_elementwise_kernel<4, AUnaryFunctor<float, float, float, binary_internal::
+                                | grid sizes 4096, 2048; stall: waiting for a scoreboard dependency on a L1TEX (local, global, surface, texture) operation (67 % of warp cycles between instructions; launches with this reason = 100 % of profiled time)
+       -   14.1     9      0.93 |    4.1   93.1   17.0   28.8 DRAM         |     0.0   86.9  100.0    2.4 | void vectorized_elementwise_kernel<4, bfloat16_copy_kernel_cuda(TensorIteratorBase &)::[la
+                                | grid sizes 4096, 2048, 30720; stall: waiting for a scoreboard dependency on a L1TEX (local, global, surface, texture) operation (77 % of warp cycles between instructions; launches with this reason = 100 % of profiled time)
+       -   14.1     3      0.54 |    5.6   94.3   16.9   28.6 DRAM         |       -   87.5  100.0    5.2 | void vectorized_elementwise_kernel<4, CUDAFunctor_add<c10::BFloat16>, std::array<char *, 3
+                                | grid sizes 32768, 16384, 30720; stall: waiting for a scoreboard dependency on a L1TEX (local, global, surface, texture) operation (72 % of warp cycles between instructions; launches with this reason = 100 % of profiled time)
+       -   11.5    10      2.44 |   25.7   89.2   22.7   27.9 DRAM         |       -   85.8  100.0   25.9 | void elementwise_kernel<128, 2, void gpu_kernel_impl_nocast<BinaryFunctor<float, float, fl
+                                | grid sizes 122880, 65536, 131072; stall: waiting for a scoreboard dependency on a L1TEX (local, global, surface, texture) operation (86 % of warp cycles between instructions; launches with this reason = 100 % of profiled time)
+       -   11.5     5      0.64 |   62.7   78.8   31.6   31.1 DRAM         |       -   90.1  100.0   60.3 | void elementwise_kernel<128, 4, void gpu_kernel_impl_nocast<BinaryFunctor<c10::BFloat16, c
+                                | grid sizes 65536, 32768, 61440; stall: waiting for a scoreboard dependency on a L1TEX (local, global, surface, texture) operation (58 % of warp cycles between instructions; launches with this reason = 100 % of profiled time)
+       -   11.5     2      0.25 |   62.2   64.9   32.8   36.7 DRAM         |     0.0   87.8  100.0   63.4 | void elementwise_kernel<128, 4, void gpu_kernel_impl_nocast<direct_copy_kernel_cuda(Tensor
+                                | grid sizes 65536; stall: waiting for a scoreboard dependency on a L1TEX (local, global, surface, texture) operation (52 % of warp cycles between instructions; launches with this reason = 100 % of profiled time)
+       -   11.5     6      0.02 |    0.4    0.4    3.8    1.4 L1/TEX       |     0.0    8.3  100.0    3.3 | void elementwise_kernel<128, 2, void gpu_kernel_impl_nocast<direct_copy_kernel_cuda(Tensor
+                                | grid sizes 32; stall: waiting for an immediate constant cache (IMC) miss (52 % of warp cycles between instructions; launches with this reason = 100 % of profiled time)
+       -    3.1    13      1.05 |   40.1   79.4   30.7   33.9 DRAM         |     0.0   88.1  100.0   41.6 | void unrolled_elementwise_kernel<direct_copy_kernel_cuda(TensorIteratorBase &)::[lambda() 
+                                | grid sizes 61440, 8, 16; stall: waiting for a scoreboard dependency on a L1TEX (local, global, surface, texture) operation (52 % of warp cycles between instructions; launches with this reason = 98 % of profiled time)
+       -    3.1     2      0.01 |    0.3    2.0    2.6    1.9 L1/TEX       |     0.0    8.3  100.0    4.3 | void unrolled_elementwise_kernel<direct_copy_kernel_cuda(TensorIteratorBase &)::[lambda() 
+                                | grid sizes 16; stall: waiting for a scoreboard dependency on a L1TEX (local, global, surface, texture) operation (33 % of warp cycles between instructions; launches with this reason = 100 % of profiled time)
+       -      -     6      1.39 |    3.1   90.8   22.6   33.3 DRAM         |       -   78.4  100.0    2.0 | void vectorized_elementwise_kernel<4, void unnamed>::pow_tensor_scalar_kernel_impl<float, 
+                                | grid sizes 30720, 16384, 32768; stall: waiting for a scoreboard dependency on a L1TEX (local, global, surface, texture) operation (54 % of warp cycles between instructions; launches with this reason = 100 % of profiled time)
+

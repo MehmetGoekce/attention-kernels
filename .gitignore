@@ -1,0 +1,10 @@
+.venv*/
+.tiny/
+.fetch*/
+__pycache__/
+*.ncu-rep
+*.tgz
+/ablate
+/attention
+/fused_v2
+texts/

@@ -1,0 +1,138 @@
+{
+ "meta": {
+  "model": "HuggingFaceTB/SmolLM3-3B",
+  "dtype": "bf16",
+  "gpu": "NVIDIA H200",
+  "torch": "2.14.1+cu126",
+  "transformers": "5.18.0",
+  "runs": 5
+ },
+ "rows": [
+  {
+   "n": 4096,
+   "variant": "mask (as shipped)",
+   "ms": 61.992668999891976,
+   "ms_min": 61.797505999948044,
+   "extra_mem_mb": 612.03125,
+   "calls": {
+    "sliding_chunked": 0,
+    "full_flash": 0,
+    "fallback": 36,
+    "calls_with_mask": 0,
+    "calls_with_no_mask": 36
+   },
+   "kernel_ms": 59.11213800000008,
+   "attention_ms": 10.88671600000001,
+   "attention_calls": 36,
+   "attention_kernels": [
+    "flash_fwd"
+   ]
+  },
+  {
+   "n": 4096,
+   "variant": "is_causal flag",
+   "ms": 62.454515000126776,
+   "ms_min": 62.11917199993877,
+   "extra_mem_mb": 612.03125,
+   "calls": {
+    "sliding_chunked": 0,
+    "full_flash": 0,
+    "fallback": 36,
+    "calls_with_mask": 0,
+    "calls_with_no_mask": 36
+   },
+   "kernel_ms": 59.077450000000034,
+   "attention_ms": 10.937723999999994,
+   "attention_calls": 36,
+   "attention_kernels": [
+    "flash_fwd"
+   ],
+   "max_abs_logit_diff": 0.0,
+   "same_next_token": true
+  },
+  {
+   "n": 8192,
+   "variant": "mask (as shipped)",
+   "ms": 133.90410099987093,
+   "ms_min": 133.71523799992246,
+   "extra_mem_mb": 1224.0625,
+   "calls": {
+    "sliding_chunked": 0,
+    "full_flash": 0,
+    "fallback": 36,
+    "calls_with_mask": 0,
+    "calls_with_no_mask": 36
+   },
+   "kernel_ms": 135.151077,
+   "attention_ms": 38.14478300000001,
+   "attention_calls": 36,
+   "attention_kernels": [
+    "flash_fwd"
+   ]
+  },
+  {
+   "n": 8192,
+   "variant": "is_causal flag",
+   "ms": 134.3376239999543,
+   "ms_min": 133.65298400003667,
+   "extra_mem_mb": 1224.0625,
+   "calls": {
+    "sliding_chunked": 0,
+    "full_flash": 0,
+    "fallback": 36,
+    "calls_with_mask": 0,
+    "calls_with_no_mask": 36
+   },
+   "kernel_ms": 135.58899600000018,
+   "attention_ms": 38.44519799999996,
+   "attention_calls": 36,
+   "attention_kernels": [
+    "flash_fwd"
+   ],
+   "max_abs_logit_diff": 0.0,
+   "same_next_token": true
+  },
+  {
+   "n": 16384,
+   "variant": "mask (as shipped)",
+   "ms": 325.0854849998177,
+   "ms_min": 320.91672100000324,
+   "extra_mem_mb": 2448.125,
+   "calls": {
+    "sliding_chunked": 0,
+    "full_flash": 0,
+    "fallback": 36,
+    "calls_with_mask": 0,
+    "calls_with_no_mask": 36
+   },
+   "kernel_ms": 317.37024500000047,
+   "attention_ms": 129.59216599999988,
+   "attention_calls": 36,
+   "attention_kernels": [
+    "flash_fwd"
+   ]
+  },
+  {
+   "n": 16384,
+   "variant": "is_causal flag",
+   "ms": 325.3499039999497,
+   "ms_min": 320.8384810000098,
+   "extra_mem_mb": 2448.125,
+   "calls": {
+    "sliding_chunked": 0,
+    "full_flash": 0,
+    "fallback": 36,
+    "calls_with_mask": 0,
+    "calls_with_no_mask": 36
+   },
+   "kernel_ms": 318.61264899999907,
+   "attention_ms": 130.3913519999999,
+   "attention_calls": 36,
+   "attention_kernels": [
+    "flash_fwd"
+   ],
+   "max_abs_logit_diff": 0.0,
+   "same_next_token": true
+  }
+ ]
+}

@@ -1,0 +1,3 @@
+NVIDIA L40S, torch 2.14.1+cu126, transformers 5.18.0, 44948 MB free of 45484 MB
+model google/gemma-4-12b-it, prompt 512 tokens, 64 new tokens, 3 runs (median, min-max), greedy, KV cache
+bf16 eager b1          |     22.5 tok/s (22.4-22.5) |    -   | prefill     92.6 ms | peak   23136 MB | run    244 MB | load   5.7 s

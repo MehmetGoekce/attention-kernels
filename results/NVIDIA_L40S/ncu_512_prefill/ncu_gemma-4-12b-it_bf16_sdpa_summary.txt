@@ -1,0 +1,22 @@
+Nsight Compute, model google/gemma-4-12b-it, dtype bf16, attn sdpa
+
+Columns: torch% = share of GPU kernel time of this exact kernel in stage 1 (torch.profiler); fam% = share of its family;
+n = launches profiled by ncu; ncu ms = their summed duration under ncu (GPU clocks locked to base, so not comparable to stage 1);
+SM/DRAM/L1/L2 = throughput in % of the peak of that unit, weighted by launch duration; highest = the unit with the highest value;
+fp32pk% = share of the fp32 peak reported by the roofline rule (counts fp32 instructions; for bf16 tensor-core kernels read with care);
+occ = achieved, theo = theoretical occupancy; slots% = issue slots busy. These are counter values, not explanations.
+
+--- prompt 512 tokens, prefill (one forward pass)
+run: ok, 641 s, 56 launches profiled of 707 expected (limit 56), mode start-stop
+  torch%   fam%     n    ncu ms |    SM%  DRAM%    L1%    L2% highest      | fp32pk%   occ%  theo% slots% | kernel / top stall reason
+       -   55.6     8      4.00 |   80.1   36.5   35.7   34.8 Compute (SM) |       -   16.7   16.7   13.2 | void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_256x128_32x3_tn_align8
+                                | grid sizes 256; stall: waiting for the execution pipe to be available (68 % of warp cycles between instructions; launches with this reason = 100 % of profiled time)
+       -   55.6     4      2.03 |   78.8   39.2   35.8   34.1 Compute (SM) |       -   16.6   16.7   13.4 | void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_128x256_32x3_tn_align8
+                                | grid sizes 256; stall: waiting for the execution pipe to be available (67 % of warp cycles between instructions; launches with this reason = 100 % of profiled time)
+    12.3   12.3     9      1.02 |   73.2   34.1   44.3   38.9 Compute (SM) |       -    8.3    0.0   11.0 | ampere_bf16_s16816gemm_bf16_128x128_ldg8_f2f_stages_64x3_tn
+                                | grid sizes 128, 120; stall: waiting for the execution pipe to be available (44 % of warp cycles between instructions; launches with this reason = 100 % of profiled time)
+       -    4.3     4      0.53 |   21.0   13.5   31.2   34.1 L2           |       -    8.3    8.3   19.5 | fmha_cutlassF_bf16_aligned_32x128_gmem_sm80(PyTorchMemEffAttention::AttentionKernel<cutlas
+                                | grid sizes 256; stall: (no stall rule fired)
+       -      -    31      0.56 |    6.4   51.6   29.5   18.3 DRAM         |       -   47.6  100.0   13.0 | void at::reduce_kernel<512, 1, at::ReduceOp<float, at::MeanOps<float, float, float, float>
+                                | grid sizes 32, 256, 512; stall: waiting for a scoreboard dependency on a L1TEX (local, global, surface, texture) operation (63 % of warp cycles between instructions; launches with this reason = 100 % of profiled time)
+

@@ -1,0 +1,116 @@
+{
+ "model": "google/gemma-4-12b-it",
+ "dtype": "bf16",
+ "attn": "sdpa",
+ "runs": [
+  {
+   "prompt_tokens": 8192,
+   "phase": "prefill",
+   "regex": ".*(cutlass::Kernel2|fmha_cutlassF_bf16_aligned_32x128_gmem_sm80|native::reduce_kernel).*",
+   "families": [
+    "fmha_cutlassF_bf16_aligned_32x128_gmem_sm80",
+    "cutlass::Kernel2",
+    "at::native::reduce_kernel"
+   ],
+   "expected_launches": 706,
+   "launch_limit": 56,
+   "range_mode": "start-stop",
+   "status": "ok",
+   "seconds": 704.1825881279997,
+   "launches_profiled": 56,
+   "kernels": [
+    {
+     "name": "fmha_cutlassF_bf16_aligned_32x128_gmem_sm80(PyTorchMemEffAttention::AttentionKernel<cutlass::bfloat16_t, arch::Sm80, 1, 32, 128, 65536, 1, 1>::Params)",
+     "family": "fmha_cutlassF_bf16_aligned_32x128_gmem_sm80",
+     "launches": 4,
+     "ncu_ms": 109.67000000000002,
+     "ncu_ms_min": 27.4,
+     "ncu_ms_max": 27.43,
+     "torch_pct": null,
+     "torch_id": null,
+     "family_torch_pct": 34.235635520340765,
+     "fp32_peak_pct": 1.0,
+     "occ_pct": 8.329999999999998,
+     "occ_theo_pct": 8.329999999999998,
+     "issue_busy_pct": 20.147498860217006,
+     "no_eligible_pct": 79.8549995440868,
+     "warp_cycles_per_inst": 4.962501139782984,
+     "mem_pct": 106.02750068386977,
+     "top_stall": "(no stall rule fired)",
+     "top_stall_time_share_pct": 100.0,
+     "top_stall_pct_of_warp_cycles": null,
+     "grids": [
+      "4096"
+     ],
+     "sm_pct": 25.909995440868055,
+     "dram_pct": 12.282499316130204,
+     "l1_pct": 34.35500045591319,
+     "l2_pct": 42.44502963435761,
+     "highest_unit": "L2"
+    },
+    {
+     "name": "void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_256x128_32x3_tn_align8>(T1::Params)",
+     "family": "cutlass::Kernel2",
+     "launches": 25,
+     "ncu_ms": 82.52236000000002,
+     "ncu_ms_min": 0.97168,
+     "ncu_ms_max": 6.7,
+     "torch_pct": null,
+     "torch_id": null,
+     "family_torch_pct": 33.493084495407,
+     "fp32_peak_pct": null,
+     "occ_pct": 16.66237753743349,
+     "occ_theo_pct": 16.67,
+     "issue_busy_pct": 13.27190523877407,
+     "no_eligible_pct": 86.72774502813539,
+     "warp_cycles_per_inst": 15.06928248780088,
+     "mem_pct": 150.67540654920677,
+     "top_stall": "waiting for the execution pipe to be available",
+     "top_stall_time_share_pct": 100.0,
+     "top_stall_pct_of_warp_cycles": 69.38,
+     "grids": [
+      "1024",
+      "512",
+      "4096"
+     ],
+     "sm_pct": 92.47825728202633,
+     "dram_pct": 17.45538508714486,
+     "l1_pct": 36.54837012901715,
+     "l2_pct": 40.16543793827516,
+     "highest_unit": "Compute (SM)"
+    },
+    {
+     "name": "void at::reduce_kernel<512, 1, at::ReduceOp<float, at::MeanOps<float, float, float, float>, unsigned int, float, 4, 4>>(T3)",
+     "family": "at::reduce_kernel",
+     "launches": 27,
+     "ncu_ms": 4.36661,
+     "ncu_ms_min": 0.09731000000000001,
+     "ncu_ms_max": 0.19516999999999998,
+     "torch_pct": null,
+     "torch_id": null,
+     "family_torch_pct": null,
+     "fp32_peak_pct": null,
+     "occ_pct": 96.09554191924627,
+     "occ_theo_pct": 100.00000000000001,
+     "issue_busy_pct": 10.634546524649558,
+     "no_eligible_pct": 89.3586687842514,
+     "warp_cycles_per_inst": 198.36206212599703,
+     "mem_pct": 796.7437096053918,
+     "top_stall": "waiting for a scoreboard dependency on a L1TEX (local, global, surface, texture) operation",
+     "top_stall_time_share_pct": 100.0,
+     "top_stall_pct_of_warp_cycles": 85.27777777777777,
+     "grids": [
+      "512",
+      "4096",
+      "8192"
+     ],
+     "sm_pct": 10.157272140172811,
+     "dram_pct": 92.33521674708754,
+     "l1_pct": 15.715576431144527,
+     "l2_pct": 31.821617112588495,
+     "highest_unit": "DRAM"
+    }
+   ]
+  }
+ ]
+}

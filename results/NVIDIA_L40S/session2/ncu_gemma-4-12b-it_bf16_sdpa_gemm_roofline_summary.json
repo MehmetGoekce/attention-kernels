@@ -1,0 +1,59 @@
+{
+ "model": "google/gemma-4-12b-it",
+ "dtype": "bf16",
+ "attn": "sdpa",
+ "runs": [
+  {
+   "prompt_tokens": 8192,
+   "phase": "prefill",
+   "regex": ".*cutlass::Kernel2.*",
+   "families": [],
+   "expected_launches": 7,
+   "launch_limit": 7,
+   "range_mode": "start-stop",
+   "status": "ok",
+   "seconds": 99.36827069900005,
+   "launches_profiled": 7,
+   "kernels": [
+    {
+     "name": "void Kernel2<cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_256x128_32x3_tn_align8>(Params)",
+     "family": "Kernel2",
+     "launches": 7,
+     "ncu_ms": 25.61672,
+     "ncu_ms_min": 0.97267,
+     "ncu_ms_max": 6.7,
+     "torch_pct": 33.3102926185644,
+     "torch_id": "cb6141",
+     "family_torch_pct": 33.31029261856439,
+     "torch_ms": 756.5471530000016,
+     "torch_calls": 320,
+     "torch_blocks_pct": {
+      "mlp": 77.32309171745706,
+      "attention:sliding": 18.104497843507204,
+      "attention:full": 4.572410439035732
+     },
+     "fp32_peak_pct": null,
+     "occ_pct": 16.66,
+     "occ_theo_pct": 16.67,
+     "issue_busy_pct": 13.266376448663216,
+     "no_eligible_pct": 86.73324385011038,
+     "warp_cycles_per_inst": 15.075890558978665,
+     "mem_pct": 152.89998980353457,
+     "top_stall": "waiting for the execution pipe to be available",
+     "top_stall_time_share_pct": 100.0,
+     "top_stall_pct_of_warp_cycles": 69.42857142857143,
+     "grids": [
+      "1024",
+      "512",
+      "4096"
+     ],
+     "sm_pct": 92.76441506172532,
+     "dram_pct": 17.71366475099076,
+     "l1_pct": 36.57578823908759,
+     "l2_pct": 40.22409214372488,
+     "highest_unit": "Compute (SM)"
+    }
+   ]
+  }
+ ]
+}

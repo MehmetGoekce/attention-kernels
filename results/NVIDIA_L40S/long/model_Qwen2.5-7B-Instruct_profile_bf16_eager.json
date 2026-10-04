@@ -1,0 +1,29 @@
+{
+  "meta": {
+    "model": "Qwen/Qwen2.5-7B-Instruct",
+    "gpu": "NVIDIA L40S",
+    "torch": "2.6.0+cu124",
+    "prompt_tokens": 8192,
+    "new_tokens": 64
+  },
+  "data": {
+    "wall_ms": 5431.767057999878,
+    "wall_profiled_ms": 5455.820808999761,
+    "gpu_kernel_ms": 5387.414142999838,
+    "gpu_busy_pct": 99.18345329380949,
+    "attention_block_pct": 102.23345948178921,
+    "mlp_block_pct": 26.705106620944825,
+    "memcpy_pct": 0.02680098395386669,
+    "operators_inclusive_pct": {
+      "aten::softmax": 36.15052129472091,
+      "aten::bmm": 14.171535559263726,
+      "aten::matmul": 44.90987716516575,
+      "aten::linear": 33.42358018530409,
+      "aten::cat": 1.8198434053452341,
+      "aten::copy_": 42.03298903505048
+    },
+    "dtype": "bf16",
+    "attn": "eager",
+    "batch": 1
+  }
+}

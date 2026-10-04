@@ -1,0 +1,61 @@
+NVIDIA L40S, torch 2.14.1+cu126, transformers 5.18.0, 44514 MB free of 45484 MB
+model HuggingFaceTB/SmolLM2-135M (LlamaForCausalLM), dtype fp32, attn sdpa, batch 1, greedy, hand-written KV-cache loop
+module ranges: 30 x attention, 30 x mlp
+
+=== prompt 512 tokens, 16 new tokens
+--- prefill (512 tokens in one forward pass)
+wall time without profiler       15.0 ms | GPU kernel time under the profiler        9.4 ms (62.4 % of the wall time; approximate, two different runs)
+share of kernel time by launching module: attention 45.8 %, mlp 43.6 %, other 10.6 %
+
+kernel families (same function, any template arguments):
+    share         ms   calls  var  family                                                     launched from
+    29.7%       2.78      60    1  ampere_sgemm_32x128_tn                                     mlp 100%
+    17.1%       1.60      30    1  fmha_cutlassF_f32_aligned_64x64_rf_sm80                    attention 100%
+    12.3%       1.15      60    1  ampere_sgemm_32x32_sliced1x4_tn                            attention 100%
+    10.5%       0.98      30    1  ampere_sgemm_128x64_tn                                     mlp 100%
+     8.0%       0.75     362    3  at::native::elementwise_kernel                             attention 62%, other 38%
+     6.4%       0.60     369   12  at::native::vectorized_elementwise_kernel                  other 57%, mlp 34%, attention 9%
+
+single kernels (full name in the .json, looked up by id):
+    share         ms   calls   mean us    max us  id     name                                                                   op / module
+    29.7%       2.78      60      46.4      52.2  dbe45c ampere_sgemm_32x128_tn                                                 aten::mm / mlp 100%
+                                                         input shapes of the op: [[512, 576], [576, 1536]]
+    17.1%       1.60      30      53.5      53.9  1d1ca4 fmha_cutlassF_f32_aligned_64x64_rf_sm80(PyTorchMemEffAttention::Attent aten::_efficient_attention_forward / attention 100%
+                                                         input shapes of the op: [[1, 512, 9, 64], [1, 512, 3, 64], [1, 512, 3, 64], [], [], [], [], [], [], [], [], [], [], []]
+    12.3%       1.15      60      19.2      19.4  16f31f ampere_sgemm_32x32_sliced1x4_tn                                        aten::mm / attention 100%
+                                                         input shapes of the op: [[512, 576], [576, 576]]
+    10.5%       0.98      30      32.8      33.6  119b3a ampere_sgemm_128x64_tn                                                 aten::mm / mlp 100%
+                                                         input shapes of the op: [[512, 1536], [1536, 576]]
+     6.0%       0.57      60       9.4       9.8  a1150b ampere_sgemm_64x32_sliced1x4_tn                                        aten::mm / attention 100%
+                                                         input shapes of the op: [[512, 576], [576, 192]]
+     5.6%       0.52     242       2.2       2.7  0d022f at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_noc aten::mul / other 54%, attention 46%
+                                                         input shapes of the op: [[576], [1, 512, 576]]
+
+--- decode (15 steps, one token each)
+wall time without profiler      208.1 ms | GPU kernel time under the profiler       63.8 ms (30.7 % of the wall time; approximate, two different runs)
+share of kernel time by launching module: attention 65.5 %, other 17.6 %, mlp 16.9 %
+
+kernel families (same function, any template arguments):
+    share         ms   calls  var  family                                                     launched from
+    39.2%      24.98     450    1  fmha_cutlassF_f32_aligned_64x64_rf_sm80                    attention 100%
+    22.1%      14.12    2700    1  gemv2T_kernel_val                                          attention 53%, mlp 47%
+    12.8%       8.15    7351   12  at::native::vectorized_elementwise_kernel                  other 64%, attention 22%, mlp 14%
+     8.6%       5.51     465    2  internal::gemvx::kernel                                    mlp 55%, other 45%
+     8.0%       5.08    3615    2  at::native::elementwise_kernel                             attention 74%, other 26%
+     3.2%       2.05     915    1  at::native::(anonymous namespace)::CatArrayBatchedCopy_vec attention 99%, other 1%
+
+single kernels (full name in the .json, looked up by id):
+    share         ms   calls   mean us    max us  id     name                                                                   op / module
+    39.2%      24.98     450      55.5      56.1  1d1ca4 fmha_cutlassF_f32_aligned_64x64_rf_sm80(PyTorchMemEffAttention::Attent aten::_efficient_attention_forward / attention 100%
+                                                         input shapes of the op: [[1, 1, 9, 64], [1, 527, 3, 64], [1, 527, 3, 64], [], [], [], [], [], [], [], [], [], [], []]
+    22.1%      14.12    2700       5.2       9.4  262bd1 gemv2T_kernel_val<int, int, float, float, float, float, 128, 16, 2, 2, aten::mm / attention 53%, mlp 47%
+                                                         input shapes of the op: [[1, 576], [576, 1536]]
+     6.1%       3.86    2715       1.4       1.6  0d022f at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_noc aten::mul / attention 66%, other 34%
+                                                         input shapes of the op: [[1, 1, 576], [1, 1, 1]]
+     4.8%       3.06     450       6.8       7.7  bb0f3c std::enable_if<!(false), void>::type internal::gemvx::kernel<int, int, aten::mm / mlp 100%
+                                                         input shapes of the op: [[1, 1536], [1536, 576]]
+     3.8%       2.45      15     163.5     164.7  e04247 std::enable_if<!(false), void>::type internal::gemvx::kernel<int, int, aten::mm / other 100%
+                                                         input shapes of the op: [[1, 576], [576, 49152]]
+     3.2%       2.05     915       2.2       2.9  000f8d at::native::(anonymous namespace)::CatArrayBatchedCopy_vectorized<at:: aten::cat / attention 99%, other 1%
+                                                         input shapes of the op: [[], []]
+

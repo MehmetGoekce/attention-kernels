@@ -1,0 +1,5 @@
+2026-10-04T08:46:51Z
+name, memory.total [MiB], driver_version
+NVIDIA L40S, 46068 MiB, 565.57.01
+Version 2024.3.2.0 (build 34861637) (public-release)
+torch 2.14.1+cu126 transformers 5.18.0

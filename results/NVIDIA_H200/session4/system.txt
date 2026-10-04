@@ -1,0 +1,11 @@
+2026-10-04T12:20:21Z
+name, memory.total [MiB], driver_version
+NVIDIA H200, 143771 MiB, 580.173.02
+               total        used        free      shared  buff/cache   available
+Mem:             196           4         153           0          40         191
+torch 2.14.1+cu126 transformers 5.18.0
+bcc249908beccfb185050fb6f279511a  article_patch.py
+e1ae391f1b8cdddd16ebc4a4284dc754  window_patch.py
+47bf8bcdfc9d37579e779b74c0352f3d  reference_fp32.py
+55b73f79259ae4719b465b7810f69042  mask_tax.py
+afbd7e20986afafc46198ffb5f774f1e  texts/prose.txt

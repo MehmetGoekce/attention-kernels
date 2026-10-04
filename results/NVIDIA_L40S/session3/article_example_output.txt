@@ -1,0 +1,12 @@
+ 39.9 %  attention:sliding
+ 29.7 %  mlp
+ 17.2 %  other
+ 13.2 %  attention:full
+ 33.7 %     754.6 ms  fmha_cutlassF_bf16_aligned_32x128_gmem_sm80(PyTorchMemEffAttention::AttentionKernel<cutlas
+ 33.4 %     748.7 ms  void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_256x128_32x3_tn_align8
+  8.8 %     197.2 ms  void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native:
+  4.9 %     108.7 ms  void at::native::vectorized_elementwise_kernel<4, at::native::(anonymous namespace)::pow_t
+  3.5 %      78.6 ms  void at::native::vectorized_elementwise_kernel<4, at::native::bfloat16_copy_kernel_cuda(at
+  3.1 %      70.1 ms  void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda(at::Tenso
+  2.3 %      52.1 ms  void at::native::reduce_kernel<512, 1, at::native::ReduceOp<float, at::native::MeanOps<flo
+  2.3 %      52.0 ms  void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFunctor<c10::BFloat16,

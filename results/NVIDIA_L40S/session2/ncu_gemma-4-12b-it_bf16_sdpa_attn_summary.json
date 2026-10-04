@@ -1,0 +1,56 @@
+{
+ "model": "google/gemma-4-12b-it",
+ "dtype": "bf16",
+ "attn": "sdpa",
+ "runs": [
+  {
+   "prompt_tokens": 512,
+   "phase": "prefill",
+   "regex": ".*fmha_cutlassF.*",
+   "families": [],
+   "expected_launches": 6,
+   "launch_limit": 6,
+   "range_mode": "start-stop",
+   "status": "ok",
+   "seconds": 79.73725594100006,
+   "launches_profiled": 6,
+   "kernels": [
+    {
+     "name": "fmha_cutlassF_bf16_aligned_32x128_gmem_sm80(AttentionKernel<bfloat16_t, Sm80, 1, 32, 128, 65536, 1, 1>::Params)",
+     "family": "fmha_cutlassF_bf16_aligned_32x128_gmem_sm80",
+     "launches": 6,
+     "ncu_ms": 0.8896000000000001,
+     "ncu_ms_min": 0.13206,
+     "ncu_ms_max": 0.22591999999999998,
+     "torch_pct": 4.317324071889301,
+     "torch_id": "b6b7f9",
+     "family_torch_pct": 4.317324071889301,
+     "torch_ms": 3.4361660000000276,
+     "torch_calls": 48,
+     "torch_blocks_pct": {
+      "attention:sliding": 73.09440230768816,
+      "attention:full": 26.905597692311844
+     },
+     "fp32_peak_pct": null,
+     "occ_pct": 8.33,
+     "occ_theo_pct": 8.33,
+     "issue_busy_pct": 19.24167760791367,
+     "no_eligible_pct": 80.80264916816546,
+     "warp_cycles_per_inst": 5.213185589028777,
+     "mem_pct": 100.95765029226618,
+     "top_stall": "(no stall rule fired)",
+     "top_stall_time_share_pct": 100.0,
+     "top_stall_pct_of_warp_cycles": null,
+     "grids": [
+      "256"
+     ],
+     "sm_pct": 22.035189073741005,
+     "dram_pct": 11.701096223021583,
+     "l1_pct": 32.389774955035975,
+     "l2_pct": 36.012082733812946,
+     "highest_unit": "L2"
+    }
+   ]
+  }
+ ]
+}

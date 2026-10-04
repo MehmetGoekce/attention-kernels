@@ -1,0 +1,9 @@
+NVIDIA L40S, torch 2.6.0+cu124, 45052 MB free of 45484 MB
+model HuggingFaceTB/SmolLM2-135M, prompt 512 tokens, 128 new tokens, 5 runs (median, min-max), greedy, KV cache
+baseline fp32 sdpa b1  |     86.7 tok/s (86.2-86.8) |  x1.00 | prefill     12.3 ms | peak     650 MB | run    121 MB | load   1.0 s
+attn eager             |     77.4 tok/s (76.8-77.5) |  x0.89 | prefill     13.9 ms | peak     652 MB | run    122 MB | load   0.3 s
+dtype fp16             |     78.1 tok/s (76.9-78.7) |  x0.90 | prefill     13.1 ms | peak     325 MB | run     60 MB | load   0.2 s
+dtype bf16             |     79.5 tok/s (78.2-79.7) |  x0.92 | prefill     13.0 ms | peak     325 MB | run     60 MB | load   0.2 s
+batch 4                |    344.2 tok/s (341.5-344.5) |  x3.97 | prefill     27.3 ms | peak    1014 MB | run    483 MB | load   0.3 s
+batch 16               |   1336.3 tok/s (1327.4-1339.2) | x15.41 | prefill    105.5 ms | peak    2463 MB | run   1933 MB | load   0.2 s
+torch.compile          |    231.7 tok/s (231.3-232.4) |  x2.67 | prefill      9.8 ms | peak     675 MB | run    144 MB | load   0.2 s
