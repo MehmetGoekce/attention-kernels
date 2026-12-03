@@ -20,6 +20,17 @@
 #include <vector>
 #include <cuda_runtime.h>
 
+// Abort with file, line and message if a CUDA runtime call fails.
+#define CUDA_CHECK(call)                                                     \
+    do {                                                                     \
+        const cudaError_t err_ = (call);                                     \
+        if (err_ != cudaSuccess) {                                           \
+            fprintf(stderr, "%s:%d: %s: %s\n", __FILE__, __LINE__, #call,  \
+                    cudaGetErrorString(err_));                               \
+            exit(1);                                                         \
+        }                                                                    \
+    } while (0)
+
 #define T 32
 #define D 64
 
@@ -118,16 +129,18 @@ static float time_mode(const float* dQ, const float* dK, const float* dV, float*
                        int N, int reps) {
     const float scale = 1.0f / sqrtf((float)D);
     cudaEvent_t a, b;
-    cudaEventCreate(&a); cudaEventCreate(&b);
+    CUDA_CHECK(cudaEventCreate(&a)); CUDA_CHECK(cudaEventCreate(&b));
     float best = 1e30f, ms;
     for (int r = 0; r <= reps; ++r) {
-        cudaEventRecord(a);
+        CUDA_CHECK(cudaEventRecord(a));
         fused_kernel<MODE><<<(N + T - 1) / T, dim3(T, T)>>>(dQ, dK, dV, dO, N, N, scale);
-        cudaEventRecord(b);
-        cudaEventSynchronize(b);
-        cudaEventElapsedTime(&ms, a, b);
+        CUDA_CHECK(cudaGetLastError());
+        CUDA_CHECK(cudaEventRecord(b));
+        CUDA_CHECK(cudaEventSynchronize(b));
+        CUDA_CHECK(cudaEventElapsedTime(&ms, a, b));
         if (r > 0) best = std::min(best, ms);  // r == 0 is warm-up
     }
+    cudaEventDestroy(a); cudaEventDestroy(b);
     return best;
 }
 
@@ -143,10 +156,11 @@ int main(int argc, char** argv) {
         std::vector<float> h((size_t)N * D);
         srand(1234);
         float *dQ, *dK, *dV, *dO;
-        cudaMalloc(&dQ, vec); cudaMalloc(&dK, vec); cudaMalloc(&dV, vec); cudaMalloc(&dO, vec);
+        CUDA_CHECK(cudaMalloc(&dQ, vec)); CUDA_CHECK(cudaMalloc(&dK, vec));
+        CUDA_CHECK(cudaMalloc(&dV, vec)); CUDA_CHECK(cudaMalloc(&dO, vec));
         for (float* d : {dQ, dK, dV}) {
             for (auto& v : h) v = rand() / (float)RAND_MAX - 0.5f;
-            cudaMemcpy(d, h.data(), vec, cudaMemcpyHostToDevice);
+            CUDA_CHECK(cudaMemcpy(d, h.data(), vec, cudaMemcpyHostToDevice));
         }
         const int reps = N <= 8192 ? 4 : 2;
         const float tl = time_mode<LOAD>(dQ, dK, dV, dO, N, reps);

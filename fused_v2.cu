@@ -25,6 +25,17 @@
 #include <vector>
 #include <cuda_runtime.h>
 
+// Abort with file, line and message if a CUDA runtime call fails.
+#define CUDA_CHECK(call)                                                     \
+    do {                                                                     \
+        const cudaError_t err_ = (call);                                     \
+        if (err_ != cudaSuccess) {                                           \
+            fprintf(stderr, "%s:%d: %s: %s\n", __FILE__, __LINE__, #call,  \
+                    cudaGetErrorString(err_));                               \
+            exit(1);                                                         \
+        }                                                                    \
+    } while (0)
+
 #define T 32
 #define D 64
 
@@ -142,45 +153,48 @@ static void bench(Data& d, int reps, float base_ms) {
     const float scale = 1.0f / sqrtf((float)D);
     const size_t vec = (size_t)N * D * sizeof(float);
     cudaEvent_t a, b;
-    cudaEventCreate(&a); cudaEventCreate(&b);
-    cudaMemset(d.dO, 0, vec);
+    CUDA_CHECK(cudaEventCreate(&a)); CUDA_CHECK(cudaEventCreate(&b));
+    CUDA_CHECK(cudaMemset(d.dO, 0, vec));
     float best = 1e30f, ms;
     for (int r = 0; r <= reps; ++r) {
-        cudaEventRecord(a);
+        CUDA_CHECK(cudaEventRecord(a));
         fused_kernel<R, LAZY><<<(N + R * T - 1) / (R * T), dim3(T, T)>>>(
             d.dQ, d.dK, d.dV, d.dO, N, N, scale);
-        cudaEventRecord(b);
-        cudaEventSynchronize(b);
-        cudaEventElapsedTime(&ms, a, b);
+        CUDA_CHECK(cudaGetLastError());
+        CUDA_CHECK(cudaEventRecord(b));
+        CUDA_CHECK(cudaEventSynchronize(b));
+        CUDA_CHECK(cudaEventElapsedTime(&ms, a, b));
         if (r > 0) best = std::min(best, ms);  // r == 0 is warm-up
     }
-    cudaMemcpy(d.hO.data(), d.dO, vec, cudaMemcpyDeviceToHost);
+    cudaEventDestroy(a); cudaEventDestroy(b);
+    CUDA_CHECK(cudaMemcpy(d.hO.data(), d.dO, vec, cudaMemcpyDeviceToHost));
     double err = 0;
     for (size_t k = 0; k < d.rows.size(); ++k)
         for (int c = 0; c < D; ++c) {
             const double e = fabs(d.ref[k * D + c] - d.hO[(size_t)d.rows[k] * D + c]);
             if (!(e <= err)) err = e;
         }
-    printf("  R=%d (%3d queries/block) lazy=%d | %8.1f ms | x%.2f vs R=1 | err %.1e%s\n",
-           R, R * T, (int)LAZY, best, base_ms > 0 ? base_ms / best : 1.0, err,
-           cudaGetLastError() ? " CUDA-ERR" : "");
+    printf("  R=%d (%3d queries/block) lazy=%d | %8.1f ms | x%.2f vs R=1 | err %.1e\n",
+           R, R * T, (int)LAZY, best, base_ms > 0 ? base_ms / best : 1.0, err);
 }
 
 template <int R, bool LAZY>
 static float time_only(Data& d, int reps) {
     const float scale = 1.0f / sqrtf((float)D);
     cudaEvent_t a, b;
-    cudaEventCreate(&a); cudaEventCreate(&b);
+    CUDA_CHECK(cudaEventCreate(&a)); CUDA_CHECK(cudaEventCreate(&b));
     float best = 1e30f, ms;
     for (int r = 0; r <= reps; ++r) {
-        cudaEventRecord(a);
+        CUDA_CHECK(cudaEventRecord(a));
         fused_kernel<R, LAZY><<<(d.N + R * T - 1) / (R * T), dim3(T, T)>>>(
             d.dQ, d.dK, d.dV, d.dO, d.N, d.N, scale);
-        cudaEventRecord(b);
-        cudaEventSynchronize(b);
-        cudaEventElapsedTime(&ms, a, b);
+        CUDA_CHECK(cudaGetLastError());
+        CUDA_CHECK(cudaEventRecord(b));
+        CUDA_CHECK(cudaEventSynchronize(b));
+        CUDA_CHECK(cudaEventElapsedTime(&ms, a, b));
         if (r > 0) best = std::min(best, ms);
     }
+    cudaEventDestroy(a); cudaEventDestroy(b);
     return best;
 }
 
@@ -198,10 +212,11 @@ int main(int argc, char** argv) {
         for (auto& v : d.hQ) v = rand() / (float)RAND_MAX - 0.5f;
         for (auto& v : d.hK) v = rand() / (float)RAND_MAX - 0.5f;
         for (auto& v : d.hV) v = rand() / (float)RAND_MAX - 0.5f;
-        cudaMalloc(&d.dQ, vec); cudaMalloc(&d.dK, vec); cudaMalloc(&d.dV, vec); cudaMalloc(&d.dO, vec);
-        cudaMemcpy(d.dQ, d.hQ.data(), vec, cudaMemcpyHostToDevice);
-        cudaMemcpy(d.dK, d.hK.data(), vec, cudaMemcpyHostToDevice);
-        cudaMemcpy(d.dV, d.hV.data(), vec, cudaMemcpyHostToDevice);
+        CUDA_CHECK(cudaMalloc(&d.dQ, vec)); CUDA_CHECK(cudaMalloc(&d.dK, vec));
+        CUDA_CHECK(cudaMalloc(&d.dV, vec)); CUDA_CHECK(cudaMalloc(&d.dO, vec));
+        CUDA_CHECK(cudaMemcpy(d.dQ, d.hQ.data(), vec, cudaMemcpyHostToDevice));
+        CUDA_CHECK(cudaMemcpy(d.dK, d.hK.data(), vec, cudaMemcpyHostToDevice));
+        CUDA_CHECK(cudaMemcpy(d.dV, d.hV.data(), vec, cudaMemcpyHostToDevice));
 
         // 48 reference rows spread over the sequence, including the last ones
         const int samples = std::min(N, 48);

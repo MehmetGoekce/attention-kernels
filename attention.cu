@@ -15,6 +15,17 @@
 #include <vector>
 #include <cuda_runtime.h>
 
+// Abort with file, line and message if a CUDA runtime call fails.
+#define CUDA_CHECK(call)                                                     \
+    do {                                                                     \
+        const cudaError_t err_ = (call);                                     \
+        if (err_ != cudaSuccess) {                                           \
+            fprintf(stderr, "%s:%d: %s: %s\n", __FILE__, __LINE__, #call,  \
+                    cudaGetErrorString(err_));                               \
+            exit(1);                                                         \
+        }                                                                    \
+    } while (0)
+
 #define T 32            // tile: 32 queries x 32 keys per block
 #define D 64            // head dimension; each thread owns D / T = 2 output columns
 #define SM_THREADS 256  // threads per row in the baseline softmax
@@ -184,19 +195,20 @@ __global__ void fused_kernel(const float* Q, const float* K, const float* V, flo
 // ------------------------------------------------------------------------ host
 static double free_mb() {
     size_t f, t;
-    cudaMemGetInfo(&f, &t);
+    CUDA_CHECK(cudaMemGetInfo(&f, &t));
     return f / 1048576.0;
 }
 
 struct Timer {
     cudaEvent_t a, b;
-    Timer() { cudaEventCreate(&a); cudaEventCreate(&b); }
-    void start() { cudaEventRecord(a); }
+    Timer() { CUDA_CHECK(cudaEventCreate(&a)); CUDA_CHECK(cudaEventCreate(&b)); }
+    ~Timer() { cudaEventDestroy(a); cudaEventDestroy(b); }
+    void start() { CUDA_CHECK(cudaEventRecord(a)); }
     float stop() {
-        cudaEventRecord(b);
-        cudaEventSynchronize(b);
+        CUDA_CHECK(cudaEventRecord(b));
+        CUDA_CHECK(cudaEventSynchronize(b));
         float ms;
-        cudaEventElapsedTime(&ms, a, b);
+        CUDA_CHECK(cudaEventElapsedTime(&ms, a, b));
         return ms;
     }
 };
@@ -257,10 +269,11 @@ static void run(int N, float qscale, bool inplace) {
     for (auto& v : hV) v = rand() / (float)RAND_MAX - 0.5f;
 
     float *dQ, *dK, *dV, *dO;
-    cudaMalloc(&dQ, vec); cudaMalloc(&dK, vec); cudaMalloc(&dV, vec); cudaMalloc(&dO, vec);
-    cudaMemcpy(dQ, hQ.data(), vec, cudaMemcpyHostToDevice);
-    cudaMemcpy(dK, hK.data(), vec, cudaMemcpyHostToDevice);
-    cudaMemcpy(dV, hV.data(), vec, cudaMemcpyHostToDevice);
+    CUDA_CHECK(cudaMalloc(&dQ, vec)); CUDA_CHECK(cudaMalloc(&dK, vec));
+    CUDA_CHECK(cudaMalloc(&dV, vec)); CUDA_CHECK(cudaMalloc(&dO, vec));
+    CUDA_CHECK(cudaMemcpy(dQ, hQ.data(), vec, cudaMemcpyHostToDevice));
+    CUDA_CHECK(cudaMemcpy(dK, hK.data(), vec, cudaMemcpyHostToDevice));
+    CUDA_CHECK(cudaMemcpy(dV, hV.data(), vec, cudaMemcpyHostToDevice));
 
     const dim3 block(T, T);
     const int tiles = (N + T - 1) / T;
@@ -271,10 +284,10 @@ static void run(int N, float qscale, bool inplace) {
     for (int r = 0; r < reps; ++r) {
         tm.start();
         fused_kernel<<<tiles, block>>>(dQ, dK, dV, dO, N, M, scale);
+        CUDA_CHECK(cudaGetLastError());
         tf.push_back(tm.stop());
     }
-    cudaMemcpy(hOf.data(), dO, vec, cudaMemcpyDeviceToHost);
-    const cudaError_t ef = cudaGetLastError();
+    CUDA_CHECK(cudaMemcpy(hOf.data(), dO, vec, cudaMemcpyDeviceToHost));
     const double err_f = max_err_vs_reference(hOf, hQ, hK, hV, N, scale);
 
     // baseline
@@ -286,29 +299,31 @@ static void run(int N, float qscale, bool inplace) {
     if (ok && inplace) dP = dS;
     cudaGetLastError();  // clear a failed allocation
 
-    printf("N=%6d  pairs=%7.1fM | fused %9.1f ms  err %.1e%s | ",
-           N, (double)N * M / 1e6, best_of(reps, tf), err_f, ef ? " CUDA-ERR" : "");
+    printf("N=%6d  pairs=%7.1fM | fused %9.1f ms  err %.1e | ",
+           N, (double)N * M / 1e6, best_of(reps, tf), err_f);
 
     if (!ok) {
         printf("baseline OUT OF MEMORY (needs %.0f MB for S%s, %.0f MB free)\n",
                need_mb, inplace ? "" : "+P", free_before);
     } else {
-        cudaMalloc(&dL, (size_t)N * sizeof(float));
+        CUDA_CHECK(cudaMalloc(&dL, (size_t)N * sizeof(float)));
         std::vector<float> t1, t2, t3, tt;
         for (int r = 0; r < reps; ++r) {
             tm.start();
             scores_kernel<<<dim3(tiles, tiles), block>>>(dQ, dK, dS, N, M, scale);
+            CUDA_CHECK(cudaGetLastError());
             const float a = tm.stop();
             tm.start();
             softmax_kernel<<<N, SM_THREADS>>>(dS, dP, dL, M);
+            CUDA_CHECK(cudaGetLastError());
             const float b = tm.stop();
             tm.start();
             pv_kernel<<<tiles, block>>>(dP, dV, dL, dO, N, M);
+            CUDA_CHECK(cudaGetLastError());
             const float c = tm.stop();
             t1.push_back(a); t2.push_back(b); t3.push_back(c); tt.push_back(a + b + c);
         }
-        cudaMemcpy(hOb.data(), dO, vec, cudaMemcpyDeviceToHost);
-        const cudaError_t eb = cudaGetLastError();
+        CUDA_CHECK(cudaMemcpy(hOb.data(), dO, vec, cudaMemcpyDeviceToHost));
         const double err_b = max_err_vs_reference(hOb, hQ, hK, hV, N, scale);
         double diff = 0;
         for (size_t k = 0; k < hOf.size(); ++k) {
@@ -316,10 +331,10 @@ static void run(int N, float qscale, bool inplace) {
             if (!(d <= diff)) diff = d;
         }
         const float tb = best_of(reps, tt);
-        printf("baseline %9.1f ms (S %.1f, softmax %.1f, PV %.1f)  err %.1e%s | "
+        printf("baseline %9.1f ms (S %.1f, softmax %.1f, PV %.1f)  err %.1e | "
                "x%.2f | extra mem %.0f MB | fused-vs-baseline %.1e\n",
                tb, best_of(reps, t1), best_of(reps, t2), best_of(reps, t3), err_b,
-               eb ? " CUDA-ERR" : "", tb / best_of(reps, tf), need_mb, diff);
+               tb / best_of(reps, tf), need_mb, diff);
     }
 
     if (dS) cudaFree(dS);
@@ -336,7 +351,7 @@ int main(int argc, char** argv) {
     const float qscale = getenv("QSCALE") ? (float)atof(getenv("QSCALE")) : 1.0f;
 
     cudaDeviceProp prop;
-    cudaGetDeviceProperties(&prop, 0);
+    CUDA_CHECK(cudaGetDeviceProperties(&prop, 0));
     printf("%s, %.0f MB free of %.0f MB, D=%d, tile=%d, baseline %s, qscale=%g\n",
            prop.name, free_mb(), prop.totalGlobalMem / 1048576.0, D, T,
            inplace ? "in-place (S only)" : "S+P", qscale);
