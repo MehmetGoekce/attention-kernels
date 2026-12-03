@@ -1,6 +1,7 @@
 // Ablation of fused_kernel from attention.cu: where does the time go?
-// The GPU performance counters need admin rights on this machine, so instead
-// of a profiler this switches parts of the kernel off and times what is left.
+// Instead of reading hardware counters, this switches parts of the kernel off
+// and times what is left. Nsight Compute reports for the same kernel (as
+// fused_v2 with R = 1) are in results/NVIDIA_L40S/ncu_fused_r1.txt.
 //
 //   LOAD    tiles HBM -> shared memory only
 //   SCORES  + Q K^T dot products (64 multiply-adds per pair)

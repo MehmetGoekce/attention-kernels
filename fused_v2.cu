@@ -1,8 +1,16 @@
 // Fused attention, step 2: taller query tiles and lazy rescaling.
 //
 // attention.cu loads every K/V tile once per 32 queries: 16 bytes of HBM traffic
-// per query-key pair, 36% of the kernel time (see ablate.cu). Here one block
-// handles R * 32 queries per loaded K/V tile, so the traffic per pair drops by R.
+// per query-key pair. Here one block handles R * 32 queries per loaded K/V tile,
+// so the traffic per pair drops by R.
+//
+// Measured on the L40S, the loads were not the bottleneck: in ablate.cu the
+// load-only mode takes about 20% of the full kernel's time, and skipping all
+// loads after the first tile saves only about 8% (results/NVIDIA_L40S/ablate.txt).
+// R = 2 gains 4 to 5% at 8,192 and 16,384 queries; R = 3, and everything at
+// 4,096, is slower (fused_v2.txt). One cause is visible in Nsight Compute at
+// 8,192: the grid shrinks by R, and with R = 3 its 86 blocks fill 0.61 waves of
+// the 142 SMs, against 1.80 waves with R = 1 (ncu_fused_r1.txt, ncu_fused_r3.txt).
 //
 //   R     query rows per thread (block = R * 32 queries x 32 keys)
 //   LAZY  recompute the rescale factor exp(m_old - m_new) only when the max moved
