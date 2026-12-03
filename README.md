@@ -37,7 +37,7 @@ Kernel by Kernel". This repository holds what the article's numbers come from.
 | `mask_tax.py` | Scope check: does a model without a sliding window receive a mask at all? |
 | `run_rental*.sh`, `finish_rental.sh` | The session scripts as they ran on the rented GPUs |
 | `attention.cu`, `ablate.cu`, `fused_v2.cu`, `bench_torch.py`, `run_all.sh` | An earlier exercise: hand-written attention kernels and their benchmark. Not part of the article's claims |
-| `results/NVIDIA_L40S/` | Sessions 1 to 3: all timings and all hardware counters |
+| `results/NVIDIA_L40S/` | Sessions 1 to 3: all timings and all hardware counters. The `model_Qwen2.5-7B-Instruct_*` files (top level and `long/`) come from an earlier setup with PyTorch 2.6.0; the article uses them only for its opening comparison |
 | `results/NVIDIA_H200/session4/` | Session 4: the fp32 reference. No timings from this GPU are used |
 
 The Nsight Compute report files (`*.ncu-rep`, about 350 MB) are not in the repository. Their text
@@ -72,8 +72,10 @@ number of launches.
 - Small counter samples: a handful of launches per kernel, from the first layers.
 - The call-level change is an experiment. It covers batch size 1 without padding and falls back
   to the original function everywhere else.
-- For the library kernels (cuBLAS, CUTLASS, the attention kernels) the results are counters and
-  Nsight Compute's own findings, not source-level diagnoses.
+- Counters, not causes, for library kernels. cuBLAS is closed source; the CUTLASS GEMM and both
+  attention kernels are open source (PyTorch ships the latter under
+  `aten/src/ATen/native/transformers/cuda/`), but their counters are not traced to source lines
+  here. The results are counters and Nsight Compute's own findings.
 
 ## License
 
